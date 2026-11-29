@@ -1,0 +1,23 @@
+# Local clones, scratch archives, and Python bytecode
+firecrawl-src/
+_to_delete/
+**/__pycache__/
+*.pyc
+*-log.txt
+logs/
+scrape-test.json
+
+# Runtime gate state & evaluation backups (shared locally or in OPEN_SOURCES_DIR on HPC)
+gate/registry.json
+gate/audit.jsonl
+gate/evaluations.jsonl
+gate/evaluations.*.jsonl
+
+# Local secrets & machine-specific configs (use .env.example / templates instead)
+activepieces/.env
+activepieces/cache/
+activepieces/Segment_1_-_Curate_open_resources_gate.json
+activepieces/Segment_1_-_Flow_2_local.json
+hpc/.env
+/opencode.jsonc
+/opencode.without-permissions.jsonc.txt
