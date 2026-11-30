@@ -1,0 +1,32 @@
+.repository-page {
+  min-width: 0;
+}
+
+.repository-page > header .eyebrow {
+  color: #3a5a9b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.repository-page > header .section-title {
+  margin-top: 7px;
+  color: #16213e;
+  font-size: clamp(1.45rem, 2.4vw, 2rem);
+  font-weight: 850;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+
+.repository-page .repository-filter-panel {
+  border: 1px solid #e4eaf1;
+  border-radius: 18px;
+  background: #ffffff;
+  padding: 20px;
+  box-shadow: 0 7px 26px rgba(22, 33, 62, 0.045);
+}
+
+@media (max-width: 640px) {
+  .repository-page { padding-top: 28px; }
+  .repository-page .repository-filter-panel { padding: 15px; }
+}

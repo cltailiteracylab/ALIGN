@@ -1,0 +1,40 @@
+.contribute-page {
+  width: min(100% - 32px, 920px);
+  margin: 0 auto;
+  padding: 40px 0 56px;
+}
+
+.contribute-page .contribute-heading {
+  margin-bottom: 6px;
+  color: #16213e;
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.contribute-page .contribute-progress li {
+  min-width: 0;
+  border-radius: 10px;
+  padding: 10px 7px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.contribute-page .contribute-panel {
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  background: #ffffff;
+  padding: 24px;
+  box-shadow: 0 8px 28px rgba(22, 33, 62, 0.055);
+}
+
+.contribute-page .contribute-panel input[type='file'] {
+  max-width: 100%;
+}
+
+@media (max-width: 600px) {
+  .contribute-page { padding-top: 28px; }
+  .contribute-page .contribute-panel { padding: 17px; }
+  .contribute-page .contribute-progress { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -1,0 +1,126 @@
+/* Shared UI primitives used by the landing page and repository. */
+.topic-chip {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(58, 90, 155, 0.07);
+  border-radius: 999px;
+  background: #eef3ff;
+  padding: 5px 9px;
+  color: #3a5a9b;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.resource-card {
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  min-height: 330px;
+  flex-direction: column;
+  gap: 13px;
+  border: 1px solid rgba(210, 220, 234, 0.8);
+  border-radius: 20px;
+  background: #ffffff;
+  padding: 19px 17px;
+  box-shadow: 0 7px 26px rgba(22, 33, 62, 0.055);
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.resource-card:hover {
+  transform: translateY(-7px);
+  border-color: #b8c8dd;
+  box-shadow: 0 20px 42px rgba(22, 33, 62, 0.12);
+}
+
+.resource-card:focus-visible {
+  outline: 3px solid #1f7a6b;
+  outline-offset: 3px;
+}
+
+.resource-description {
+  min-height: 54px;
+  color: #718096;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.resource-card-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #dce5ef;
+  border-radius: 9px;
+  padding: 8px;
+  color: #3a5a9b;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.resource-card > div span svg {
+  display: inline-block;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.preview-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 15px;
+  border: 1px solid #dce5ef;
+  border-radius: 11px;
+  background: #ffffff;
+  padding: 0 12px;
+  color: #718096;
+  font-size: 12px;
+}
+
+.preview-search:focus-within {
+  border-color: #3a5a9b;
+  box-shadow: 0 0 0 3px rgba(58, 90, 155, 0.1);
+}
+
+.preview-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 10px 0;
+  color: #263449;
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+}
+
+.preview-search input::placeholder {
+  color: #9aaabd;
+}
+
+.preview-search button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 7px;
+  padding: 6px;
+  color: #3a5a9b;
+}
+
+.preview-search button:hover {
+  background: #edf3fa;
+}
+
+@media (max-width: 767px) {
+  .resource-card {
+    min-height: 300px;
+  }
+}
+
+@media (hover: none) {
+  .resource-card:hover {
+    transform: none;
+  }
+}

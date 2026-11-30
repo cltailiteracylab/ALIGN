@@ -1,0 +1,36 @@
+.about-page {
+  min-width: 0;
+}
+
+.about-page .principle {
+  min-width: 0;
+  transition: transform 0.25s ease;
+}
+
+.about-page .principle:hover {
+  transform: translateY(-4px);
+}
+
+.about-page .principle svg {
+  width: 19px;
+  height: 19px;
+  margin-bottom: 12px;
+  color: #3a5a9b;
+}
+
+.about-page .principle b {
+  display: block;
+  color: #16213e;
+  font-size: 12px;
+}
+
+.about-page .principle p {
+  margin-top: 8px;
+  color: #718096;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+@media (hover: none) {
+  .about-page .principle:hover { transform: none; }
+}

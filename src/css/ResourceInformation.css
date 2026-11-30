@@ -1,0 +1,257 @@
+/* Scoped to ResourceInformation.jsx; does not affect the contribution landing page. */
+.ri-page { 
+    width: 100%; 
+    max-width: 880px; 
+    margin: 0 auto; 
+    color: inherit; 
+}
+
+.ri-stepper { 
+    display: grid; 
+    grid-template-columns: 
+    repeat(4, minmax(0, 1fr)); 
+    gap: 10px; list-style: none; 
+    padding: 0; 
+    margin: 0 0 28px; 
+}
+
+.ri-stepper__item { 
+    display: flex; 
+    align-items: center; 
+    gap: 9px; 
+    color: #667085; 
+    font-size: 13px; 
+}
+
+.ri-stepper__number { 
+    display: inline-flex; 
+    align-items: center; 
+    justify-content: center; 
+    border: 1px solid #cbd5e1; 
+    border-radius: 50%; 
+    width: 30px; 
+    height: 30px; 
+    flex-shrink: 0; 
+    font-weight: 600; 
+}
+
+.ri-stepper__item--current { 
+    color: #1455a0; 
+    font-weight: 600; 
+}
+
+.ri-stepper__item--current .ri-stepper__number { 
+    background: #1455a0; 
+    color: white; 
+    border-color: #1455a0; 
+}
+
+.ri-section { 
+    padding: 24px; 
+    margin-bottom: 20px; 
+    border: 1px solid #e2e8f0; 
+    border-radius: 12px; 
+    background: #fff; 
+}
+
+.ri-section__heading { 
+    margin: 0 0 8px; 
+    font-size: 21px; 
+}
+
+.ri-section__description { 
+    margin: 0 0 20px; 
+    color: #64748b; 
+}
+
+.ri-muted { 
+    display: block; 
+    color: #64748b; 
+    font-size: 13px; 
+}
+
+.ri-label { 
+    display: block; 
+    margin: 0 0 7px; 
+    font-size: 14px; 
+    font-weight: 600; 
+}
+
+.ri-field { 
+    margin-bottom: 18px; 
+}
+
+.ri-field:last-child { 
+    margin-bottom: 0; 
+}
+
+.ri-input { 
+    box-sizing: border-box; 
+    width: 100%; min-width: 0; 
+    padding: 11px 12px; 
+    border: 1px solid #cbd5e1; 
+    border-radius: 8px; 
+    background: #fff; 
+    font: inherit; 
+    color: #1f2937; 
+}
+
+.ri-textarea { 
+    resize: vertical; 
+}
+
+.ri-field .ri-muted { 
+    margin-top: 6px; 
+}
+
+.ri-dropzone { 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    gap: 10px; 
+    padding: 28px 16px; 
+    border: 2px dashed #cbd5e1; 
+    border-radius: 12px; 
+    text-align: center; 
+}
+
+.ri-dropzone__icon { 
+    color: #1455a0; 
+}
+
+.ri-dropzone__title { 
+    margin: 0; 
+    font-size: 17px; 
+}
+
+.ri-button { 
+    display: inline-flex; 
+    align-items: center; 
+    justify-content: center; 
+    gap: 8px; 
+    cursor: pointer; 
+    border-radius: 8px; 
+    padding: 10px 16px; 
+    font: inherit; 
+    font-weight: 600; 
+    border: 1px solid #cbd5e1; 
+}
+
+.ri-button--primary { 
+    background: #1455a0; 
+    border-color: #1455a0; 
+    color: #fff; 
+}
+
+.ri-button--outline { 
+    background: #fff; 
+    color: #334155; 
+}
+
+.ri-button:hover { 
+    filter: brightness(.96); 
+}
+
+.ri-file { 
+    display: flex; 
+    align-items: center; 
+    gap: 12px; 
+    margin-top: 14px; 
+    padding: 13px; 
+    border: 1px solid #cbd5e1; 
+    border-radius: 8px; 
+}
+
+.ri-file__details { 
+    display: flex; 
+    flex: 1; 
+    min-width: 0; 
+    flex-direction: column; 
+    gap: 4px; 
+    overflow-wrap: anywhere; 
+}
+
+.ri-file__ready { 
+    font-size: 12px; 
+    color: #166534; 
+}
+
+.ri-icon-button { 
+    cursor: pointer; 
+    border: 0; 
+    background: transparent; 
+    padding: 5px; 
+}
+
+.ri-divider { 
+    text-align: center; 
+    margin: 20px 0; 
+    font-size: 12px; 
+    color: #64748b; 
+}
+
+.ri-link-row { 
+    display: flex; 
+    align-items: center; 
+    gap: 8px; 
+    margin-bottom: 8px; 
+}
+
+.ri-link-row__icon { 
+    display: flex; 
+    color: #64748b; 
+}
+
+.ri-link-row .ri-input { 
+    flex: 1; 
+}
+
+.ri-error { 
+    color: #b42318; 
+    margin: 12px 0; 
+    font-size: 14px; 
+}
+
+.ri-classroom__choice { 
+    border: 0; 
+    margin: 0; 
+    padding: 0; 
+}
+
+.ri-radio { 
+    display: inline-flex; 
+    align-items: center; 
+    gap: 7px; 
+    margin: 10px 24px 0 0; 
+    cursor: pointer; 
+}
+
+.ri-classroom__learner-count { 
+    margin-top: 18px; 
+    max-width: 260px; 
+}
+
+.ri-actions { 
+    display: flex; 
+    justify-content: space-between; 
+    gap: 12px; 
+    margin: 20px 0; 
+}
+
+@media (max-width: 640px) { 
+    .ri-stepper { 
+        grid-template-columns: repeat(2, minmax(0, 1fr)); 
+    } 
+    .ri-section { 
+        padding: 18px; 
+    } 
+    .ri-link-row { 
+        flex-wrap: wrap; 
+    } 
+    .ri-link-row .ri-input { 
+        flex-basis: calc(100% - 45px); 
+    } 
+    .ri-actions { 
+        flex-wrap: wrap; 
+    } 
+}

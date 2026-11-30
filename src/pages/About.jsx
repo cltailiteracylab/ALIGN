@@ -1,0 +1,15 @@
+import {Link} from 'react-router-dom'
+import {Icon} from '../ui'
+import './About.css'
+const principles=[
+ {icon:'BookOpen',title:'AI Literacy & Education',body:'How people understand and learn with AI.'},
+ {icon:'Workflow',title:'AI Integration',body:'How AI fits meaningfully into learning and teaching.'},
+ {icon:'Scale',title:'AI Governance',body:'Whose rules and shared decisions shape practice.'},
+ {icon:'MessagesSquare',title:'AI, Narratives & Democratization',body:'Whose stories, voices and access shape AI.'}
+]
+export default function About(){return <div className="about-page mx-auto max-w-5xl space-y-10 px-4 py-12"><header className="max-w-3xl"><p className="text-sm font-bold uppercase tracking-[.18em] text-clay">About ALIGN</p><h1 className="mt-3 text-4xl font-extrabold md:text-5xl">Making AI literacy more accessible, practical and shared.</h1><p className="mt-5 text-lg leading-8 text-mute">ALIGN is a space to discover, evaluate and share resources that support thoughtful engagement with artificial intelligence in education.</p></header><section className="grid gap-5 md:grid-cols-2"><article className="card"><h2 className="text-xl font-bold">What we believe</h2><p className="mt-3 leading-7 text-mute">AI literacy is not one fixed level of expertise. It is a collection of competencies that people develop in different ways and at different moments. Resources should make those competencies visible and help people find what is relevant to them.</p></article><article className="card"><h2 className="text-xl font-bold">What we do</h2><p className="mt-3 leading-7 text-mute">We bring together learning materials, practical teaching resources and a community of practice focused on understanding AI, evaluating its outputs and using it responsibly.</p></article></section>
+<section className="soft-band rounded-3xl px-7 py-10 md:px-10">
+ <div className="grid gap-5 md:grid-cols-2"><div><p className="eyebrow">THE THINKING BEHIND ALIGN</p><h2 className="section-title max-w-lg">Grounded in research. Centered on people.</h2></div><p className="text-sm leading-6 text-mute">Our broader foundation connects the individual, institution, and society, bringing responsible AI and collaborative learning into the same conversation.</p></div>
+ <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{principles.map(p=><article key={p.title} className="principle"><Icon name={p.icon}/><b>{p.title}</b><p>{p.body}</p></article>)}</div>
+</section>
+<section className="rounded-3xl bg-navy p-8 text-white md:p-10"><h2 className="text-2xl font-bold !text-white">Explore ALIGN</h2><p className="mt-2 max-w-2xl text-white/75">Find a resource, share something you've developed, or connect with others thinking about AI in education.</p><div className="mt-5 flex flex-wrap gap-3"><Link to="/repository" className="btn bg-white text-navy">Explore the repository</Link><Link to="/community" className="btn bg-white/10 text-white hover:bg-white/20">Community of Practice</Link></div></section></div>}
