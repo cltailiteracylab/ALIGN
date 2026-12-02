@@ -1,0 +1,6 @@
+# Ensure Linux/HPC shell & Python scripts always keep LF line endings
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf

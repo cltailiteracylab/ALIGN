@@ -1,0 +1,479 @@
+{
+  "name": "Segment 1 - Curate open resources (gate)",
+  "type": "SHARED",
+  "summary": "Searches openly licensed catalogs, filters off-topic hits with an AI relevance gate, scores on-topic material with the team rubric, and outputs ranked reusable resources.",
+  "description": "Modeled on Segment 1 - Flow 2. Searches openly licensed catalogs through the open-sources gate, prioritizes teaching catalogs with per-catalog diversity caps, fetches via Firecrawl, checks topic relevance before rubric scoring (compatible with local Ollama or HPC OpenAI-compatible vLLM/SGLang endpoints), records scores, and returns the ranked reusable list.",
+  "tags": [],
+  "blogUrl": "",
+  "metadata": {},
+  "author": "",
+  "categories": [],
+  "pieces": [
+    "@activepieces/piece-manual-trigger",
+    "@activepieces/piece-http"
+  ],
+  "flows": [
+    {
+      "displayName": "Segment 1 - Curate open resources (gate)",
+      "trigger": {
+        "name": "trigger",
+        "valid": true,
+        "displayName": "Manual Trigger",
+        "type": "PIECE_TRIGGER",
+        "settings": {
+          "propertySettings": {},
+          "pieceName": "@activepieces/piece-manual-trigger",
+          "pieceVersion": "0.0.8",
+          "triggerName": "manual_trigger",
+          "input": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "skip": false,
+          "type": "CODE",
+          "valid": true,
+          "displayName": "Settings",
+          "settings": {
+            "input": {
+              "query": "prompt injection",
+              "audience": "first-year undergraduates",
+              "source": "all",
+              "maxItems": "10",
+              "maxPerCatalog": "3",
+              "minTotal": "16",
+              "minContentTotal": "12",
+              "gateUrl": "http://gate:8088",
+              "gateToken": "__GATE_TOKEN__",
+              "aiUrl": "http://host.docker.internal:11434/api/chat",
+              "aiModel": "qwen3.5:9b",
+              "aiKey": ""
+            },
+            "useDeno": true,
+            "sampleData": {},
+            "sourceCode": {
+              "code": "export const code = async (inputs) => {\n  // ==========================================================================\n  // CENTRAL CONFIGURATION — edit inputs in this step; all downstream steps read from here.\n  //\n  // HPC / MODEL ENDPOINT EXAMPLES (set in this step's Input fields):\n  //   1) Local Ollama (native API — sets num_ctx & disables thinking automatically):\n  //        aiUrl   = \"http://host.docker.internal:11434/api/chat\"\n  //        aiModel = \"qwen3.5:4b\" (or \"qwen3.5:9b\")\n  //        aiKey   = \"\"\n  //   2) HPC vLLM / SGLang / llama-server via SSH tunnel (ssh -L 8000:<node>:8000 user@hpc):\n  //        aiUrl   = \"http://host.docker.internal:8000/v1/chat/completions\"\n  //        aiModel = \"Qwen/Qwen2.5-72B-Instruct\" (exact model id from /v1/models)\n  //        aiKey   = \"<HPC_VLLM_API_KEY_IF_SET>\"\n  //   3) Campus / HPC OpenAI-compatible HTTPS gateway:\n  //        aiUrl   = \"https://llm.hpc.example.edu/v1/chat/completions\"\n  //        aiModel = \"<model-name>\"\n  //        aiKey   = \"<API_KEY>\"\n  //\n  // GATE ENDPOINT:\n  //   - Same Docker Compose stack: gateUrl = \"http://gate:8088\"\n  //   - Remote / HPC-hosted gate:  gateUrl = \"http://host.docker.internal:8088\" (or HTTPS URL)\n  //   - gateToken:                 GATE_API_TOKEN from activepieces/.env or hpc/.env\n  // ==========================================================================\n  return {\n    query: inputs.query,\n    audience: inputs.audience || \"first-year undergraduates\",\n    source: inputs.source || \"all\",\n    maxItems: Number(inputs.maxItems) || 10,\n    maxPerCatalog: Number(inputs.maxPerCatalog) || 3,\n    minTotal: Number(inputs.minTotal) || 16,\n    minContentTotal: Number(inputs.minContentTotal) || 12,\n    gateUrl: String(inputs.gateUrl || \"http://gate:8088\").replace(/\\/+$/, \"\"),\n    gateToken: inputs.gateToken,\n    aiUrl: inputs.aiUrl,\n    aiModel: inputs.aiModel,\n    aiKey: inputs.aiKey || \"\"\n  };\n};",
+              "packageJson": "{}"
+            },
+            "errorHandlingOptions": {
+              "retryOnFailure": {
+                "value": false
+              },
+              "continueOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "skip": false,
+            "type": "PIECE",
+            "valid": true,
+            "displayName": "Search open catalogs (gate)",
+            "settings": {
+              "input": {
+                "method": "POST",
+                "url": "{{step_1['output']['gateUrl']}}/search",
+                "headers": {
+                  "Authorization": "Bearer {{step_1['output']['gateToken']}}",
+                  "Content-Type": "application/json"
+                },
+                "queryParams": {},
+                "authType": "NONE",
+                "authFields": {},
+                "body_type": "json",
+                "body": {
+                  "data": {
+                    "query": "{{step_1['output']['query']}}",
+                    "source": "{{step_1['output']['source']}}",
+                    "limit": 10
+                  }
+                },
+                "response_is_binary": false,
+                "use_proxy": false,
+                "proxy_settings": {},
+                "followRedirects": false,
+                "failureMode": "continue_none",
+                "timeout": 90
+              },
+              "pieceName": "@activepieces/piece-http",
+              "actionName": "send_request",
+              "pieceVersion": "0.13.3",
+              "propertySettings": {},
+              "sampleData": {},
+              "errorHandlingOptions": {
+                "retryOnFailure": {
+                  "value": false
+                },
+                "continueOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "skip": false,
+              "type": "CODE",
+              "valid": true,
+              "displayName": "Code (filter)",
+              "settings": {
+                "input": {
+                  "results": "{{step_2['output']['body']['results']}}",
+                  "errors": "{{step_2['output']['body']['errors']}}",
+                  "maxItems": "{{step_1['output']['maxItems']}}",
+                  "maxPerCatalog": "{{step_1['output']['maxPerCatalog']}}"
+                },
+                "useDeno": true,
+                "sampleData": {},
+                "sourceCode": {
+                  "code": "export const code = async (inputs) => {\n  // Deduplicate, prioritize teaching catalogs, and enforce per-catalog diversity.\n  // The gate already dropped anything below license score 4, so every hit here is openly licensed.\n  // Priority order: lessons & courses > textbooks > encyclopedia > research papers.\n  const PRIORITY = { wikiversity: 4, mit_ocw: 4, wikibooks: 3, wikipedia: 2, openalex: 1 };\n  const max = Number(inputs.maxItems) || 10;\n  const cap = Number(inputs.maxPerCatalog) || 3;\n  const seen = new Set();\n  const kept = [], skipped = [];\n  for (const r of inputs.results || []) {\n    if (!r || !r.url) continue;\n    if (seen.has(r.url)) { skipped.push({ url: r.url, reason: \"duplicate\" }); continue; }\n    seen.add(r.url);\n    kept.push({\n      url: r.url,\n      title: r.title || \"\",\n      license: r.license,\n      catalog: r.catalog,\n      license_score: r.license_score || 0,\n      priority: PRIORITY[r.catalog] || 0\n    });\n  }\n  kept.sort((a, b) => (b.priority - a.priority) || (b.license_score - a.license_score));\n\n  // Round 1: pick up to maxPerCatalog items per catalog (in priority order) so one noisy\n  // catalog (e.g. loose Wikiversity keyword hits) cannot crowd out Wikipedia / OpenAlex.\n  // Round 2: backfill any remaining budget up to maxItems in priority order.\n  const toFetch = [];\n  const overflow = [];\n  const takenPerCatalog = {};\n  for (const item of kept) {\n    const count = takenPerCatalog[item.catalog] || 0;\n    if (toFetch.length < max && count < cap) {\n      toFetch.push(item);\n      takenPerCatalog[item.catalog] = count + 1;\n    } else {\n      overflow.push(item);\n    }\n  }\n  for (const item of overflow) {\n    if (toFetch.length >= max) break;\n    toFetch.push(item);\n  }\n  const chosenUrls = new Set(toFetch.map(k => k.url));\n  const overBudget = kept.filter(k => !chosenUrls.has(k.url)).map(k => k.url);\n\n  const byCatalog = {};\n  for (const k of kept) byCatalog[k.catalog] = (byCatalog[k.catalog] || 0) + 1;\n  const selectedByCatalog = {};\n  for (const k of toFetch) selectedByCatalog[k.catalog] = (selectedByCatalog[k.catalog] || 0) + 1;\n  return {\n    toFetch,\n    overBudget,\n    skipped,\n    foundPerCatalog: byCatalog,\n    selectedByCatalog,\n    catalogErrors: inputs.errors || {},\n    summary: `${toFetch.length} to fetch (cap ${cap}/catalog), ${overBudget.length} over budget, ${skipped.length} skipped`\n  };\n};",
+                  "packageJson": "{}"
+                },
+                "errorHandlingOptions": {
+                  "retryOnFailure": {
+                    "value": false
+                  },
+                  "continueOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_4",
+                "skip": false,
+                "type": "PIECE",
+                "valid": true,
+                "displayName": "Get the rubric",
+                "settings": {
+                  "input": {
+                    "method": "GET",
+                    "url": "{{step_1['output']['gateUrl']}}/rubric",
+                    "headers": {
+                      "Authorization": "Bearer {{step_1['output']['gateToken']}}",
+                      "Content-Type": "application/json"
+                    },
+                    "queryParams": {},
+                    "authType": "NONE",
+                    "authFields": {},
+                    "body_type": "none",
+                    "body": {},
+                    "response_is_binary": false,
+                    "use_proxy": false,
+                    "proxy_settings": {},
+                    "followRedirects": false,
+                    "failureMode": "continue_none"
+                  },
+                  "pieceName": "@activepieces/piece-http",
+                  "actionName": "send_request",
+                  "pieceVersion": "0.13.3",
+                  "propertySettings": {},
+                  "sampleData": {},
+                  "errorHandlingOptions": {
+                    "retryOnFailure": {
+                      "value": false
+                    },
+                    "continueOnFailure": {
+                      "value": false
+                    }
+                  }
+                },
+                "nextAction": {
+                  "name": "step_5",
+                  "skip": false,
+                  "type": "LOOP_ON_ITEMS",
+                  "valid": true,
+                  "displayName": "Loop on Items",
+                  "settings": {
+                    "items": "{{step_3['output']['toFetch']}}",
+                    "sampleData": {}
+                  },
+                  "firstLoopAction": {
+                    "name": "step_6",
+                    "skip": false,
+                    "type": "PIECE",
+                    "valid": true,
+                    "displayName": "Fetch through the gate (local Firecrawl)",
+                    "settings": {
+                      "input": {
+                        "method": "POST",
+                        "url": "{{step_1['output']['gateUrl']}}/fetch",
+                        "headers": {
+                          "Authorization": "Bearer {{step_1['output']['gateToken']}}",
+                          "Content-Type": "application/json"
+                        },
+                        "queryParams": {},
+                        "authType": "NONE",
+                        "authFields": {},
+                        "body_type": "json",
+                        "body": {
+                          "data": {
+                            "url": "{{step_5['output']['item']['url']}}"
+                          }
+                        },
+                        "response_is_binary": false,
+                        "use_proxy": false,
+                        "proxy_settings": {},
+                        "followRedirects": false,
+                        "failureMode": "continue_all",
+                        "timeout": 120
+                      },
+                      "pieceName": "@activepieces/piece-http",
+                      "actionName": "send_request",
+                      "pieceVersion": "0.13.3",
+                      "propertySettings": {},
+                      "sampleData": {},
+                      "errorHandlingOptions": {
+                        "retryOnFailure": {
+                          "value": false
+                        },
+                        "continueOnFailure": {
+                          "value": false
+                        }
+                      }
+                    },
+                    "nextAction": {
+                      "name": "step_7",
+                      "skip": false,
+                      "type": "ROUTER",
+                      "valid": true,
+                      "displayName": "Did the gate allow it?",
+                      "settings": {
+                        "executionType": "EXECUTE_FIRST_MATCH",
+                        "sampleData": {},
+                        "branches": [
+                          {
+                            "branchType": "CONDITION",
+                            "branchName": "Fetched (open license)",
+                            "conditions": [
+                              [
+                                {
+                                  "firstValue": "{{step_6['output']['body']['ok']}}",
+                                  "operator": "BOOLEAN_IS_TRUE"
+                                }
+                              ]
+                            ]
+                          },
+                          {
+                            "branchType": "FALLBACK",
+                            "branchName": "Refused by the gate"
+                          }
+                        ]
+                      },
+                      "children": [
+                        {
+                          "name": "step_11",
+                          "skip": false,
+                          "type": "CODE",
+                          "valid": true,
+                          "displayName": "Check relevance (AI)",
+                          "settings": {
+                            "input": {
+                              "topic": "{{step_1['output']['query']}}",
+                              "audience": "{{step_1['output']['audience']}}",
+                              "markdown": "{{step_6['output']['body']['markdown']}}",
+                              "title": "{{step_6['output']['body']['title']}}",
+                              "url": "{{step_5['output']['item']['url']}}",
+                              "aiUrl": "{{step_1['output']['aiUrl']}}",
+                              "aiModel": "{{step_1['output']['aiModel']}}",
+                              "aiKey": "{{step_1['output']['aiKey']}}"
+                            },
+                            "useDeno": true,
+                            "sampleData": {},
+                            "sourceCode": {
+                              "code": "export const code = async (inputs) => {\n  // Topic check before scoring. The team rubric scores quality, not topic, so an off-topic\n  // but well-written page could otherwise pass. Only the start of the page is sent.\n  // Supports native Ollama (/api/chat) and OpenAI-compatible HPC endpoints (/v1/chat/completions).\n  const page = String(inputs.markdown || \"\").slice(0, 6000);\n  const prompt = `TOPIC: ${inputs.topic}\nAUDIENCE: ${inputs.audience}\n\nPAGE\nTitle: ${inputs.title}\nURL: ${inputs.url}\n\n${page}\n\n---\nIs the MAIN subject of this page the TOPIC above, in a way that could help teach it to the AUDIENCE?\nA page that only mentions a word from the topic, or uses it in another sense (for example medical\n\"injection\" for \"prompt injection\"), is NOT relevant.\nReply with JSON only: {\"relevant\": true or false, \"reason\": \"one short sentence\"}`;\n  const headers = { \"Content-Type\": \"application/json\" };\n  if (inputs.aiKey) headers.Authorization = `Bearer ${inputs.aiKey}`;\n  const native = /\\/api\\/chat\\/?$/.test(inputs.aiUrl);\n  const body = native\n    ? { model: inputs.aiModel, stream: false, format: \"json\", think: false,\n        options: { temperature: 0, num_ctx: 8192 }, messages: [{ role: \"user\", content: prompt }] }\n    : { model: inputs.aiModel, temperature: 0, messages: [{ role: \"user\", content: prompt }] };\n  const res = await fetch(inputs.aiUrl, { method: \"POST\", headers, body: JSON.stringify(body) });\n  const text = await res.text();\n  if (!res.ok) throw new Error(`AI endpoint returned ${res.status}: ${text.slice(0, 300)}`);\n  const data = JSON.parse(text);\n  let content = native ? (data.message?.content || \"\") : (data.choices?.[0]?.message?.content || \"\");\n  content = content.replace(/<think>[\\s\\S]*?<\\/think>/g, \"\");\n  const match = content.match(/\\{[\\s\\S]*\\}/);\n  if (!match) throw new Error(\"The model did not return JSON: \" + content.slice(0, 300));\n  const s = JSON.parse(match[0]);\n  const relevant = s.relevant === true || String(s.relevant).toLowerCase() === \"true\";\n  return { relevant, reason: String(s.reason || \"\").trim(), url: inputs.url, title: inputs.title };\n};",
+                              "packageJson": "{}"
+                            },
+                            "errorHandlingOptions": {
+                              "retryOnFailure": {
+                                "value": false
+                              },
+                              "continueOnFailure": {
+                                "value": true
+                              }
+                            }
+                          },
+                          "nextAction": {
+                            "name": "step_12",
+                            "skip": false,
+                            "type": "ROUTER",
+                            "valid": true,
+                            "displayName": "On topic?",
+                            "settings": {
+                              "executionType": "EXECUTE_FIRST_MATCH",
+                              "sampleData": {},
+                              "branches": [
+                                {
+                                  "branchType": "CONDITION",
+                                  "branchName": "On topic: score it",
+                                  "conditions": [
+                                    [
+                                      {
+                                        "firstValue": "{{step_11['output']['relevant']}}",
+                                        "operator": "BOOLEAN_IS_TRUE"
+                                      }
+                                    ]
+                                  ]
+                                },
+                                {
+                                  "branchType": "FALLBACK",
+                                  "branchName": "Off topic: skip"
+                                }
+                              ]
+                            },
+                            "children": [
+                              {
+                                "name": "step_8",
+                                "skip": false,
+                                "type": "CODE",
+                                "valid": true,
+                                "displayName": "Score with AI (rubric)",
+                                "settings": {
+                                  "input": {
+                                    "rubric": "{{step_4['output']['body']['instructions']}}",
+                                    "markdown": "{{step_6['output']['body']['markdown']}}",
+                                    "url": "{{step_5['output']['item']['url']}}",
+                                    "title": "{{step_6['output']['body']['title']}}",
+                                    "track": "{{step_6['output']['body']['track']}}",
+                                    "dates": "{{step_6['output']['body']['dates']}}",
+                                    "instructors": "{{step_6['output']['body']['instructors']}}",
+                                    "aiUrl": "{{step_1['output']['aiUrl']}}",
+                                    "aiModel": "{{step_1['output']['aiModel']}}",
+                                    "aiKey": "{{step_1['output']['aiKey']}}"
+                                  },
+                                  "useDeno": true,
+                                  "sampleData": {},
+                                  "sourceCode": {
+                                    "code": "export const code = async (inputs) => {\n  // Sends the page, gate-extracted dates/instructors, and the team rubric to the scoring model.\n  // aiUrl ending in /api/chat  -> native Ollama API (num_ctx: 16384, JSON mode, think: false).\n  // Any other aiUrl            -> OpenAI-compatible chat endpoint (HPC vLLM/SGLang, OpenRouter, etc.).\n  const page = String(inputs.markdown || \"\").slice(0, 24000);\n  const datesStr = typeof inputs.dates === \"string\" ? inputs.dates : JSON.stringify(inputs.dates || {});\n  const instList = Array.isArray(inputs.instructors) ? inputs.instructors.join(\", \") : String(inputs.instructors || \"\");\n  const prompt = `PAGE TO SCORE\nURL: ${inputs.url}\nTitle: ${inputs.title}\nLicense track: ${inputs.track}\nDates extracted by gate: ${datesStr}\nInstructors/authors from catalog: ${instList || \"none listed\"}\n\n${page}\n\n---\nRUBRIC AND RULES\n${inputs.rubric}\n\n---\nScore the page above with the rubric. Reply with JSON only, with these keys:\naccuracy, accuracy_evidence, pedagogical_framing, pedagogical_framing_evidence,\ncurrency, currency_evidence, authority, authority_evidence, description.\nScores are whole numbers from 1 to 5. Each evidence is a short quote or reason taken from the page (at least 25 characters).\ndescription is two sentences on what the resource teaches.`;\n  const headers = { \"Content-Type\": \"application/json\" };\n  if (inputs.aiKey) headers.Authorization = `Bearer ${inputs.aiKey}`;\n  const native = /\\/api\\/chat\\/?$/.test(inputs.aiUrl);\n  const body = native\n    ? { model: inputs.aiModel, stream: false, format: \"json\", think: false,\n        options: { temperature: 0, num_ctx: 16384 },\n        messages: [{ role: \"user\", content: prompt }] }\n    : { model: inputs.aiModel, temperature: 0,\n        messages: [{ role: \"user\", content: prompt }] };\n  const res = await fetch(inputs.aiUrl, { method: \"POST\", headers, body: JSON.stringify(body) });\n  const text = await res.text();\n  if (!res.ok) throw new Error(`AI endpoint returned ${res.status}: ${text.slice(0, 300)}`);\n  const data = JSON.parse(text);\n  let content = native ? (data.message?.content || \"\") : (data.choices?.[0]?.message?.content || \"\");\n  content = content.replace(/<think>[\\s\\S]*?<\\/think>/g, \"\");\n  const match = content.match(/\\{[\\s\\S]*\\}/);\n  if (!match) throw new Error(\"The model did not return JSON: \" + content.slice(0, 300));\n  const s = JSON.parse(match[0]);\n  const payload = { url: inputs.url, description: String(s.description || \"\").trim() };\n  for (const k of [\"accuracy\", \"pedagogical_framing\", \"currency\", \"authority\"]) {\n    payload[k] = Math.min(5, Math.max(1, Math.round(Number(s[k]) || 1)));\n    payload[k + \"_evidence\"] = String(s[k + \"_evidence\"] || \"\").trim();\n  }\n  return { payload, model: inputs.aiModel };\n};",
+                                    "packageJson": "{}"
+                                  },
+                                  "errorHandlingOptions": {
+                                    "retryOnFailure": {
+                                      "value": false
+                                    },
+                                    "continueOnFailure": {
+                                      "value": true
+                                    }
+                                  }
+                                },
+                                "nextAction": {
+                                  "name": "step_9",
+                                  "skip": false,
+                                  "type": "PIECE",
+                                  "valid": true,
+                                  "displayName": "Record score in the gate",
+                                  "settings": {
+                                    "input": {
+                                      "method": "POST",
+                                      "url": "{{step_1['output']['gateUrl']}}/evaluate",
+                                      "headers": {
+                                        "Authorization": "Bearer {{step_1['output']['gateToken']}}",
+                                        "Content-Type": "application/json"
+                                      },
+                                      "queryParams": {},
+                                      "authType": "NONE",
+                                      "authFields": {},
+                                      "body_type": "json",
+                                      "body": {
+                                        "data": "{{step_8['output']['payload']}}"
+                                      },
+                                      "response_is_binary": false,
+                                      "use_proxy": false,
+                                      "proxy_settings": {},
+                                      "followRedirects": false,
+                                      "failureMode": "continue_all"
+                                    },
+                                    "pieceName": "@activepieces/piece-http",
+                                    "actionName": "send_request",
+                                    "pieceVersion": "0.13.3",
+                                    "propertySettings": {},
+                                    "sampleData": {},
+                                    "errorHandlingOptions": {
+                                      "retryOnFailure": {
+                                        "value": false
+                                      },
+                                      "continueOnFailure": {
+                                        "value": false
+                                      }
+                                    }
+                                  },
+                                  "lastUpdatedDate": "2026-11-29T15:30:00.000Z"
+                                },
+                                "lastUpdatedDate": "2026-11-29T15:30:00.000Z"
+                              },
+                              null
+                            ],
+                            "lastUpdatedDate": "2026-11-29T15:30:00.000Z"
+                          },
+                          "lastUpdatedDate": "2026-11-29T15:30:00.000Z"
+                        },
+                        null
+                      ],
+                      "lastUpdatedDate": "2026-11-29T15:30:00.000Z"
+                    },
+                    "lastUpdatedDate": "2026-11-29T15:30:00.000Z"
+                  },
+                  "nextAction": {
+                    "name": "step_10",
+                    "skip": false,
+                    "type": "PIECE",
+                    "valid": true,
+                    "displayName": "Ranked list (16+ and reusable)",
+                    "settings": {
+                      "input": {
+                        "method": "GET",
+                        "url": "{{step_1['output']['gateUrl']}}/ranked",
+                        "headers": {
+                          "Authorization": "Bearer {{step_1['output']['gateToken']}}",
+                          "Content-Type": "application/json"
+                        },
+                        "queryParams": {
+                          "min_total": "{{step_1['output']['minTotal']}}",
+                          "min_content_total": "{{step_1['output']['minContentTotal']}}",
+                          "sort_by": "content",
+                          "track": "reusable",
+                          "limit": "20"
+                        },
+                        "authType": "NONE",
+                        "authFields": {},
+                        "body_type": "none",
+                        "body": {},
+                        "response_is_binary": false,
+                        "use_proxy": false,
+                        "proxy_settings": {},
+                        "followRedirects": false,
+                        "failureMode": "continue_none"
+                      },
+                      "pieceName": "@activepieces/piece-http",
+                      "actionName": "send_request",
+                      "pieceVersion": "0.13.3",
+                      "propertySettings": {},
+                      "sampleData": {},
+                      "errorHandlingOptions": {
+                        "retryOnFailure": {
+                          "value": false
+                        },
+                        "continueOnFailure": {
+                          "value": false
+                        }
+                      }
+                    },
+                    "lastUpdatedDate": "2026-11-29T15:30:00.000Z"
+                  },
+                  "lastUpdatedDate": "2026-11-29T15:30:00.000Z"
+                },
+                "lastUpdatedDate": "2026-11-29T15:30:00.000Z"
+              },
+              "lastUpdatedDate": "2026-11-29T15:30:00.000Z"
+            },
+            "lastUpdatedDate": "2026-11-29T15:30:00.000Z"
+          },
+          "lastUpdatedDate": "2026-11-29T15:30:00.000Z"
+        },
+        "lastUpdatedDate": "2026-11-29T15:30:00.000Z"
+      },
+      "valid": true,
+      "schemaVersion": "28",
+      "notes": []
+    }
+  ],
+  "status": "PUBLISHED"
+}

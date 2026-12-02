@@ -1,0 +1,45 @@
+{
+  "min_license_score": 4,
+  "require_page_license": false,
+  "open_web": {
+    "enabled": true
+  },
+  "catalogs": {
+    "openalex": {
+      "enabled": true,
+      "kind": "openalex"
+    },
+    "wikipedia": {
+      "enabled": true,
+      "kind": "mediawiki",
+      "host": "en.wikipedia.org",
+      "license": "cc-by-sa",
+      "whole_site": true,
+      "path_prefix": "/wiki/"
+    },
+    "wikiversity": {
+      "enabled": true,
+      "kind": "mediawiki",
+      "host": "en.wikiversity.org",
+      "license": "cc-by-sa",
+      "whole_site": true,
+      "path_prefix": "/wiki/"
+    },
+    "wikibooks": {
+      "enabled": true,
+      "kind": "mediawiki",
+      "host": "en.wikibooks.org",
+      "license": "cc-by-sa",
+      "whole_site": true,
+      "path_prefix": "/wiki/"
+    },
+    "mit_ocw": {
+      "enabled": true,
+      "kind": "mit_ocw",
+      "host": "ocw.mit.edu",
+      "license": "cc-by-nc-sa",
+      "whole_site": true,
+      "path_prefix": "/courses/"
+    }
+  }
+}
