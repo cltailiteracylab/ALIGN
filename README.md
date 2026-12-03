@@ -1,28 +1,49 @@
-# ALIGN
+# ALIGN AI Literacy Platform
 
-React 18 + JavaScript (JSX) application using Vite as its development server and build tool.
+## Overview
 
-## Run locally
+ALIGN is a shared platform for advancing AI literacy through educational
+resources, classroom AI agents, and AI-assisted learning activity generation.
 
-1. Install the current Node.js LTS release.
-2. Open a terminal in this folder.
-3. Run `npm install`.
-4. Run `npm run dev` and open the localhost URL printed in the terminal.
+## Phase 1
 
-## Demo sign-in
+Phase 1 consists of three main verticals:
 
-Sign-in is intentionally temporary. Any syntactically valid email and password of at least six characters will start an in-memory demo session. The app does not save account names, email addresses, passwords, or signed-in state to browser storage. Refreshing the page ends the session. Old `align.users` and `align.user` local-storage keys from earlier demo versions are cleared on startup.
+1. AI Literacy Materials Repository
+2. Classroom AI Agent (RAG-based)
+3. Prompt-to-Game / ChatGPT Interface
 
-The AI Agent's sample chat history remains a separate local-only feature; it is not account or login information. The AI Assistant currently returns demonstration responses rather than connecting to a live AI model.
+The platform is being developed collaboratively by multiple research
+sub-project teams.
 
-## Current routes
+## Repository Structure
 
-- `/` — Landing page
-- `/repository` — Browse and search the sample AI literacy collection
-- `/resources/:id` — Resource detail pages
-- `/ai-agent` — AI Agent demo
-- `/community` — Community of Practice
-- `/about` — About ALIGN
-- `/login` and `/signup` — Temporary demo sign-in
-- `/contribute` — Protected educator resource submission flow
-- `/my-contributions` — Protected contribution status and draft management
+### apps/
+User-facing platform applications.
+
+### services/
+Backend AI and agent services.
+
+### packages/
+Shared functionality used across the platform, including authentication,
+UI components, and shared data types.
+
+### content/
+AI literacy resource schemas, metadata, and future seed content.
+
+### docs/
+Architecture, API contracts, governance, and project documentation.
+
+## Development Workflow
+
+Do not push directly to `main`.
+
+1. Pull the latest `main`
+2. Create a feature branch
+3. Make your changes
+4. Commit and push your branch
+5. Open a Pull Request
+6. Request review
+7. Merge after approval
+
+See `CONTRIBUTING.md` for details.
