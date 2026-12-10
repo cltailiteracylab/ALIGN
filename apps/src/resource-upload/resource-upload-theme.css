@@ -1,0 +1,10 @@
+
+.resource-upload-page { min-height: 70vh; padding: 30px 20px 56px; background: #f7f9fc; }
+.resource-upload-page .cr-app { max-width: 1080px; margin: 0 auto; color: #1e293b; font-family: Inter, 'DM Sans', sans-serif; }
+.resource-upload-page .cr-main > h1 { color: #1e293b; font-size: clamp(28px, 3vw, 36px); font-weight: 750; letter-spacing: -.04em; }
+.resource-upload-page .cr-muted { color: #64748b; }
+.resource-upload-page .cr-card, .resource-upload-page .cr-final-stage { border: 1px solid #e4ecfa; border-radius: 18px; background: #fff; box-shadow: 0 6px 24px rgba(15,23,42,.045); }
+.resource-upload-page .cr-btn--primary { background: #2052a5; border-radius: 11px; }
+.resource-upload-page .cr-btn--primary:hover { background: #2764d8; }
+.resource-upload-page .cr-stepper__dot, .resource-upload-page .ri-stepper__number { background: #2052a5; }
+@media (max-width: 640px) { .resource-upload-page { padding: 22px 14px 40px; } }

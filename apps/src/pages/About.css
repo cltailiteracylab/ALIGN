@@ -1,0 +1,206 @@
+
+/* =========================================
+   ABOUT PAGE
+   Scoped styles for the ALIGN About page
+========================================= */
+
+.about-page {
+  min-width: 0;
+  overflow: clip;
+}
+
+/* Introduction */
+
+.about-page header {
+  animation: aboutFadeIn 0.65s ease both;
+}
+
+.about-page header h1 {
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+}
+
+/* Beliefs and purpose cards */
+
+.about-page .card {
+  position: relative;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  background: #ffffff;
+  padding: 25px;
+  box-shadow: 0 7px 26px rgba(22, 33, 62, 0.045);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.about-page .card:hover {
+  transform: translateY(-5px);
+  border-color: #cbd7e7;
+  box-shadow: 0 16px 35px rgba(22, 33, 62, 0.09);
+}
+
+.about-page .card h2 {
+  color: #16213e;
+}
+
+.about-page .card p {
+  font-size: 13px;
+}
+
+/* Principles section */
+
+.about-page .soft-band {
+  background: #edf3fa;
+  border: 1px solid rgba(58, 90, 155, 0.06);
+}
+
+.about-page .eyebrow {
+  color: #3a5a9b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.about-page .section-title {
+  margin-top: 7px;
+  color: #16213e;
+  font-size: clamp(1.45rem, 2.4vw, 2rem);
+  font-weight: 850;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+
+/* Individual principles */
+
+.about-page .principle {
+  min-width: 0;
+  border-radius: 14px;
+  padding: 15px;
+  transition:
+    transform 0.25s ease,
+    background 0.25s ease;
+}
+
+.about-page .principle:hover {
+  transform: translateY(-4px);
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.about-page .principle svg {
+  display: block;
+  width: 21px;
+  height: 21px;
+  margin-bottom: 14px;
+  color: #3a5a9b;
+}
+
+.about-page .principle b {
+  display: block;
+  color: #16213e;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.about-page .principle p {
+  margin-top: 8px;
+  color: #718096;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* Explore ALIGN CTA */
+
+.about-page .about-cta {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse at 90% 10%,
+      rgba(58, 90, 155, 0.35),
+      transparent 45%
+    ),
+    linear-gradient(125deg, #16213e, #202f52);
+  box-shadow: 0 15px 35px rgba(22, 33, 62, 0.12);
+}
+
+.about-page .about-cta h2 {
+  position: relative;
+  z-index: 1;
+}
+
+.about-page .about-cta p {
+  position: relative;
+  z-index: 1;
+}
+
+.about-page .about-cta a {
+  position: relative;
+  z-index: 1;
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease,
+    background 0.22s ease;
+}
+
+.about-page .about-cta a:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+/* Entrance animation */
+
+@keyframes aboutFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive */
+
+@media (max-width: 767px) {
+  .about-page {
+    padding-top: 32px;
+    padding-bottom: 40px;
+  }
+
+  .about-page .card {
+    padding: 21px;
+  }
+
+  .about-page .principle {
+    padding: 12px;
+  }
+}
+
+/* Touch devices */
+
+@media (hover: none) {
+  .about-page .card:hover,
+  .about-page .principle:hover,
+  .about-page .about-cta a:hover {
+    transform: none;
+  }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .about-page header {
+    animation: none;
+  }
+
+  .about-page *,
+  .about-page *::before,
+  .about-page *::after {
+    transition: none !important;
+  }
+}

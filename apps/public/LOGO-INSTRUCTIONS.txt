@@ -1,0 +1,5 @@
+ALIGN LOGO
+
+Replace public/align-educator-logo.png with your preferred ALIGN logo image.
+Keep the filename exactly the same so the website updates automatically.
+The top-left navigation mark is displayed inside a circular frame. A square image with the logo centered works best.

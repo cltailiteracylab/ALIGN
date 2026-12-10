@@ -1,0 +1,260 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --align-white: #ffffff;
+  --align-navy: #0b1f43;
+  --align-clay: #c25a2b;
+  --align-teal: #1f7a6b;
+  --align-blue: #2764d8;
+  --align-muted: #68778b;
+  color-scheme: light;
+  font-family: 'DM Sans', sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-off text-ink font-sans antialiased;
+  min-width: 320px;
+  background: #f8f9fc;
+  color: #263449;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-head {
+  @apply text-navy;
+  font-family: 'Manrope', 'Plus Jakarta Sans', sans-serif;
+}
+
+::selection {
+  background: #1f7a6b;
+  color: #ffffff;
+}
+
+a {
+  text-decoration: none;
+}
+
+button,
+a,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid rgba(31, 122, 107, 0.42);
+  outline-offset: 3px;
+}
+
+main {
+  min-height: 55vh;
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:opacity-50;
+  }
+
+  .btn-p {
+    @apply btn bg-navy text-white hover:bg-blue;
+  }
+
+  .btn-s {
+    @apply btn bg-white border border-line text-ink hover:bg-soft;
+  }
+
+  .btn-g {
+    @apply btn bg-clay text-white hover:brightness-95;
+  }
+
+  .card {
+    @apply bg-white border border-line rounded-2xl p-5 shadow-sm;
+  }
+
+  .bg-midnight { background-color: #0b1f43; }
+  .text-navy { color: #0b1f43; }
+  .bg-navy { background-color: #0b1f43; }
+  .text-blue { color: #2764d8; }
+  .bg-blue { background-color: #2764d8; }
+  .text-teal { color: #1f7a6b; }
+  .bg-teal { background-color: #1f7a6b; }
+  .text-clay { color: #c25a2b; }
+  .bg-clay { background-color: #c25a2b; }
+  .bg-cream { background: #f7f3ee; }
+
+  .inp {
+    @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal;
+  }
+
+  .lbl {
+    @apply mb-1 block text-sm font-semibold text-navy;
+  }
+
+  .err {
+    @apply mt-1 text-xs font-medium text-red-700;
+  }
+
+  .chip {
+    @apply inline-flex items-center rounded-full bg-soft px-2.5 py-1 text-xs font-semibold text-blue;
+    border: 1px solid rgba(58, 90, 155, 0.07);
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+header.sticky {
+  border-color: #e5eaf1;
+  box-shadow: 0 3px 18px rgba(22, 33, 62, 0.045);
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+
+header nav a {
+  transition: color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+header nav a:hover {
+  transform: translateY(-1px);
+}
+
+.btn,
+.btn-p,
+.btn-s,
+.btn-g {
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.22s ease,
+    background-color 0.22s ease, border-color 0.22s ease;
+}
+
+.btn-p:hover,
+.btn-g:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(22, 33, 62, 0.16);
+}
+
+.btn-s:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 7px 18px rgba(22, 33, 62, 0.07);
+}
+
+.page-enter {
+  animation: pageReveal 0.48s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  transform-origin: top center;
+}
+
+@keyframes pageReveal {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid #e4eaf2;
+  border-radius: 999px;
+  background: #f7f9fc;
+  padding: 9px 14px;
+  color: #16213e;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.user-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #1f7a6b;
+  box-shadow: 0 0 0 4px rgba(31, 122, 107, 0.11);
+}
+
+.toast-message {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 60;
+  border-radius: 14px;
+  background: #16213e;
+  padding: 12px 18px;
+  color: #ffffff;
+  font-size: 13px;
+  box-shadow: 0 12px 35px rgba(22, 33, 62, 0.22);
+  animation: toastIn 0.25s ease both;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Shared ALIGN visual language, aligned with the 1b learning experience */
+:root {
+  --align-navy: #0b1f43;
+  --align-blue: #2764d8;
+  --align-lime: #ddf36a;
+  --align-surface: #ffffff;
+  --align-page: #eef3fa;
+}
+body { background: #f7f9fc; color: #1e293b; font-family: Inter, 'DM Sans', sans-serif; }
+h1, h2, h3, h4, .font-head { color: #1e293b; }
+::selection { background: #dce9ff; color: #0b1f43; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline-color: rgba(39,100,216,.55);
+}
+.btn-p { background: #2052a5; }
+.btn-p:hover { background: #2764d8; }
+.btn-s { border-color: #d2ddea; border-radius: 12px; }
+.card, .repository-filter-panel, .resource-card {
+  border-color: #e4ecfa;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px rgba(15,23,42,.045);
+}
+header.sticky {
+  background: #0b1f43 !important;
+  border-color: #0b1f43 !important;
+  box-shadow: 0 4px 18px rgba(11,31,67,.12);
+}
+header.sticky a, header.sticky nav a { color: #fff; }
+header.sticky nav a[aria-current="page"] { color: #ddf36a; background: rgba(255,255,255,.08); }
+header.sticky nav a:hover { color: #ddf36a; background: rgba(255,255,255,.08); }
+header.sticky .btn-s { color: #0b1f43; background: #fff; }
+.page-enter { animation: align-page-enter .24s ease both; }
+@keyframes align-page-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .page-enter { animation: none; } }
