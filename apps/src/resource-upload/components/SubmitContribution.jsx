@@ -29,10 +29,42 @@ const shortLicense = (license) => (license.match(/\((CC[^)]+)\)/)?.[1] || licens
 const fileExtension = (draft) => draft.file?.name?.split(".").pop()?.toUpperCase() || (draft.link ? "LINK" : "FILE");
 const descriptionLines = (value) => value.split("\n").map((line) => line.trim()).filter(Boolean);
 
+const PILLAR_LABELS = {
+  "1": "Pillar 1 — Understand the Scope and Technical Dimensions of AI",
+  "2": "Pillar 2 — Learn How to Interact with AI Technologies",
+  "3": "Pillar 3 — Apply Principles of Critical, Ethical, and Responsible AI Usage",
+  "4": "Pillar 4 — Analyze Implications of AI on Society",
+};
+
+const MODULE_LABELS = {
+  "2.1": "2.1 Introduction to AI and Machine Learning",
+  "2.2": "2.2 Knowledge vs Data in AI: Symbolic AI and Neural Networks",
+  "2.3": "2.3 Generative AI and WWW Search Engines",
+  "2.4": "2.4 Large Language Models",
+  "2.5": "2.5 Training Large Language Models for Generative AI",
+  "3.1": "3.1 Human-AI Interaction Modes",
+  "3.2": "3.2 Interacting with Generative AI Models",
+  "3.3": "3.3 Prompt Engineering to Enhance Student Learning",
+  "3.4": "3.4 Academic and Professional Integrity, Authorship, and Ownership in the AI Era",
+  "3.5": "3.5 Developing Applications Using Large Language Models",
+  "4.1": "4.1 Responsible Use of AI",
+  "4.2": "4.2 Security and Privacy in AI",
+  "4.3": "4.3 Ethical Issues in AI",
+  "5.1": "5.1 Perception of AI",
+  "5.2": "5.2 Generative AI and the Future of Work",
+  "5.3": "5.3 AI Policy, Governance and Standards",
+  "5.4": "5.4 AI for Good, Sustainability, and Development",
+};
+
+const getPillarLabel = (draft) => PILLAR_LABELS[draft.pillar] || draft.pillar || "Not specified";
+const getModuleLabel = (draft) => draft.moduleIsOther
+  ? draft.module?.trim() || "Not specified"
+  : MODULE_LABELS[draft.module] || draft.module || "Not specified";
+
 function PreviewStep({ draft, goToStep }) {
-  const topics = Array.isArray(draft.topics) && draft.topics.length > 0
-    ? draft.topics
-    : draft.category ? [draft.category] : [];
+  const topics = draft.category
+    ? [draft.category]
+    : Array.isArray(draft.topics) ? draft.topics : [];
   const originLabels = {
     human: "Human-created",
     ai_assisted: "Human-created with AI assistance",
@@ -45,7 +77,6 @@ function PreviewStep({ draft, goToStep }) {
     description: draft.description || "Your resource description will appear here.",
     module: draft.pillar || draft.module || "foundations",
     topic: draft.category || topics[0] || "AI literacy",
-    competencies: draft.learningSupported || [],
     audience: (draft.audience || []).join(", ") || "Not specified",
     author: draft.authorName || "Your name",
     institution: draft.institution || "",
@@ -93,6 +124,8 @@ function PreviewStep({ draft, goToStep }) {
             <span className="cr-new-pill cr-preview-origin">{previewResource.origin}</span>
           </div>
           <div className="cr-preview-metadata">
+            <div className="cr-preview-meta-row"><span className="cr-preview-meta-label">AI Literacy Pillar</span><span>{getPillarLabel(draft)}</span></div>
+            <div className="cr-preview-meta-row"><span className="cr-preview-meta-label">Module</span><span>{getModuleLabel(draft)}</span></div>
             <div className="cr-preview-meta-row"><span className="cr-preview-meta-label">Intended audience</span><span>{previewResource.audience}</span></div>
             <div className="cr-preview-meta-row"><span className="cr-preview-meta-label">Topics</span><div className="cr-preview-topic-list">{topics.map(topic => <span key={topic} className="cr-new-pill cr-preview-topic">{topic}</span>)}</div></div>
             {draft.instructorOnly === true && <div className="cr-preview-meta-row"><span className="cr-preview-meta-label">Access</span><span className="cr-new-pill cr-preview-instructor">Instructor-only</span></div>}
@@ -112,15 +145,6 @@ function PreviewStep({ draft, goToStep }) {
         <button type="button" className="cr-btn" onClick={() => goToStep(2)}>Edit Metadata</button>
       </div>
       <div className="details-shell cr-details-page-preview">
-        <aside className="details-sidebar">
-          <div className="details-brand"><img src="/align-educator-logo.png" alt=""/>ALIGN</div>
-          <nav aria-label="Educator workspace preview">
-            <span className="details-side-link active">Materials Repository</span>
-            <span className="details-side-link">Contribute Material</span>
-            <span className="details-side-link">My Contributions</span>
-          </nav>
-          <div className="details-profile"><span className="details-avatar">ED</span><div><b>Educator Preview</b><small>Educator workspace</small></div></div>
-        </aside>
         <main className="details-main">
           <div className="details-topline"><div><span>Educator workspace</span><span className="details-pill">AI LITERACY</span></div><div className="details-university"><span>Materials Repository</span></div></div>
           <div className="details-breadcrumb"><span>Materials Repository</span><span>/ Resource details</span></div>
@@ -149,7 +173,8 @@ function SubmitStep({ draft, onSubmit, onSaveDraft, onPreview, onBack, submitted
          <dl>
            <dt>Author / institution</dt><dd>{draft.authorName} · {draft.institution}</dd>
            <dt>Classification</dt><dd>{draft.category} · {draft.resourceType}</dd>
-           {draft.learningSupported.length > 0 && <><dt>Learning Supported</dt><dd>{draft.learningSupported.join(", ")}</dd></>}
+           <dt>AI Literacy Pillar</dt><dd>{getPillarLabel(draft)}</dd>
+           <dt>Module</dt><dd>{getModuleLabel(draft)}</dd>
            <dt>Audience / duration</dt><dd>{draft.audience.join("; ")} · {draft.completionTime}</dd>
            <dt>Dates / license</dt><dd>Created {prettyDate(draft.creationDate)} · Updated {prettyDate(draft.lastUpdated)} · {shortLicense(draft.license)}</dd>
          </dl>

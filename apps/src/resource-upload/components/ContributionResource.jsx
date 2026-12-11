@@ -33,7 +33,6 @@ const emptyDraft = {
   description: "",
   learningObjectives: "",
   category: "",
-  learningSupported: [],
   audience: [],
   resourceType: "",
   tags: [],
@@ -54,6 +53,8 @@ const emptyDraft = {
   researchFile: null,
   pillar: "",
   module: "",
+  moduleIsOther: false,
+  categoryIsOther: false,
   difficulty: "",
   bloomLevels: [],
   instructorOnly: null,
@@ -152,7 +153,7 @@ export default function ContributionResource({ currentUser, onSaveContribution, 
   const startContribution = () => { setStep(0); setStarted(true); };
 
   const reset = () => {
-    setDraft({ ...emptyDraft, audience: [], tags: [], learningSupported: [], bloomLevels: [] });
+    setDraft({ ...emptyDraft, audience: [], tags: [], bloomLevels: [] });
     setStep(0);
     setStarted(false);
     setSubmitted(false);

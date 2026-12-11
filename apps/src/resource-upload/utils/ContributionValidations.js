@@ -1,4 +1,3 @@
-
 export const validateResourceInformation = (draft) =>
   Boolean(
     (draft.file || draft.link?.trim()) &&
@@ -23,16 +22,14 @@ export const validateMetadata = (draft) =>
     draft.license &&
     draft.pillar &&
     draft.module?.trim() &&
-    draft.category &&
+    draft.category?.trim() &&
     draft.learningObjectives?.trim() &&
     draft.audience?.length > 0 &&
     draft.difficulty &&
     draft.completionTime &&
-    draft.learningSupported?.length > 0 &&
     draft.instructorOnly !== null &&
     draft.instructorOnly !== undefined &&
     (draft.origin === "human" ||
       (draft.aiTool?.trim() &&
         draft.aiUsageDescription?.trim()))
   );
-

@@ -819,3 +819,88 @@
     gap: 5px;
   }
 }
+
+/* ---------- Preview: match the other contribution form pages ---------- */
+.cr-final-stage:has(> .cr-new-preview) {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-inline: 0;
+  padding: clamp(16px, 2.3vw, 28px);
+  box-sizing: border-box;
+}
+
+.cr-final-stage > .cr-new-preview {
+  padding: 0;
+  container: contribution-preview / inline-size;
+}
+
+/* Give the repository card more room than the explanatory panel. */
+.cr-new-preview .cr-new-card-grid {
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+.cr-new-preview .cr-preview-meta-row > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Resource details preview without sidebar */
+.cr-new-preview .cr-details-page-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.cr-new-preview .cr-details-page-preview > .details-main {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: clamp(14px, 2vw, 24px);
+  overflow-wrap: anywhere;
+}
+
+/* Keep related resource cards readable within the preview. */
+.cr-new-preview .details-related-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+}
+
+.cr-new-preview .details-related-grid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Stack preview panels when the available content width is small. */
+@container contribution-preview (max-width: 760px) {
+  .cr-new-preview .cr-new-card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container contribution-preview (max-width: 480px) {
+  .cr-preview-meta-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+}
+
+/* Preview navigation stays aligned with the form width. */
+.cr-final-stage:has(> .cr-new-preview) + .cr-footer {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
+  box-sizing: border-box;
+  padding: 20px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+}

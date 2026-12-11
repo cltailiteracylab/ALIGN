@@ -13,18 +13,6 @@ const ORIGIN = {
   AI_GENERATED: "ai_generated",
 };
 
-const LEARNING_SUPPORTED_OPTIONS = [
-  "Conceptual Understanding",
-  "Critical Thinking",
-  "Problem Solving",
-  "Practical Skills",
-  "Ethical Reasoning",
-  "Collaboration",
-  "Creating/Design",
-  "Communication",
-  "Reflection",
-];
-
 const LICENSES = [
   "Creative Commons Attribution 4.0 (CC BY 4.0)",
   "Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)",
@@ -35,22 +23,226 @@ const LICENSES = [
 ];
 
 const PILLARS = [
-  { value: "1", label: "Pillar 1" },
-  { value: "2", label: "Pillar 2" },
-  { value: "3", label: "Pillar 3" },
-  { value: "4", label: "Pillar 4" },
+  {
+    value: "1",
+    label: "Pillar 1 — Understand the Scope and Technical Dimensions of AI",
+    modules: [
+      {
+        value: "2.1",
+        label: "2.1 Introduction to AI and Machine Learning",
+        topics: [
+          "Definitions and History of AI",
+          "The Subfields of AI",
+          "Applications of AI",
+          "Categories of Machine Learning",
+          "AI in Education vs. AI Education vs. AI Literacy",
+        ],
+      },
+      {
+        value: "2.2",
+        label: "2.2 Knowledge vs Data in AI: Symbolic AI and Neural Networks",
+        topics: [
+          "Symbolic AI",
+          "Neural Networks",
+          "Symbolic AI and Cognitive Architectures",
+          "Big Data and Deep Learning",
+          "Neural Networks Applications",
+          "Deep Learning",
+        ],
+      },
+      {
+        value: "2.3",
+        label: "2.3 Generative AI and WWW Search Engines",
+        topics: [
+          "Search Engines",
+          "Generative AI Models",
+          "Retrieval Augmented Generation (RAG)",
+        ],
+      },
+      {
+        value: "2.4",
+        label: "2.4 Large Language Models",
+        topics: [
+          "LLM Models Phases: Training and Generating",
+          "Natural Language Processing",
+          "Transformer Models",
+          "Attention Mechanism",
+          "Evaluation of Foundational AI Models",
+        ],
+      },
+      {
+        value: "2.5",
+        label: "2.5 Training Large Language Models for Generative AI",
+        topics: [
+          "Pre-Training, Parameters, Features",
+          "Fine-tuning and Reinforcement Learning",
+          "Training Process for ChatGPT",
+          "GPT Models 1–4 Journey",
+        ],
+      },
+    ],
+  },
+  {
+    value: "2",
+    label: "Pillar 2 — Learn How to Interact with AI Technologies",
+    modules: [
+      {
+        value: "3.1",
+        label: "3.1 Human-AI Interaction Modes",
+        topics: [
+          "Human-AI Interaction and Modalities of Interaction",
+          "Co-Creative AI: Human-AI Collaboration",
+          "AI Identity Ecosystem",
+          "Human-Centered AI",
+        ],
+      },
+      {
+        value: "3.2",
+        label: "3.2 Interacting with Generative AI Models",
+        topics: [
+          "Open Source / Closed Source LLMs",
+          "Gen AI Applications",
+          "AI and Writing",
+          "AI Content Generation",
+          "Best Practices for Interacting with LLMs",
+        ],
+      },
+      {
+        value: "3.3",
+        label: "3.3 Prompt Engineering to Enhance Student Learning",
+        topics: [
+          "Using AI for Learning Interventions",
+          "Using Search, Generative AI, and RAG Models to Study",
+          "Structure of a Prompt",
+          "Using Gen AI for Testing and Assessment",
+          "Learning to Code Using AI",
+        ],
+      },
+      {
+        value: "3.4",
+        label: "3.4 Academic and Professional Integrity, Authorship, and Ownership in the AI Era",
+        topics: [
+          "Why Is Academic/Professional Integrity Important?",
+          "Code of Student/Professional Conduct",
+          "Types of Academic/Professional Misconduct Using AI",
+          "Reasons and Strategies to Avoid Misconduct When Using AI",
+          "Understanding AI Sanctions and Policies",
+          "Intellectual Property: Authorship and Ownership",
+        ],
+      },
+      {
+        value: "3.5",
+        label: "3.5 Developing Applications Using Large Language Models",
+        topics: [
+          "Vibe Coding/Programming with AI Tools",
+          "The End of Programming?",
+          "Programming Libraries for AI",
+          "Building AI Applications Using APIs for LLMs",
+        ],
+      },
+    ],
+  },
+  {
+    value: "3",
+    label: "Pillar 3 — Apply Principles of Critical, Ethical, and Responsible AI Usage",
+    modules: [
+      {
+        value: "4.1",
+        label: "4.1 Responsible Use of AI",
+        topics: [
+          "Responsible Use of AI",
+          "Responsible Use of AI in Education",
+          "AI Compliance",
+          "Socio-Technical Frameworks",
+          "Explainable Human-Centered AI",
+          "Risks of Over-Reliance on Generative AI",
+        ],
+      },
+      {
+        value: "4.2",
+        label: "4.2 Security and Privacy in AI",
+        topics: [
+          "Cyber Security and AI",
+          "Physical Security and AI",
+          "AI Security and Privacy vs. Secure AI",
+          "Critiquing and Evaluating AI",
+          "Fairness, Accountability, and Transparency in AI",
+        ],
+      },
+      {
+        value: "4.3",
+        label: "4.3 Ethical Issues in AI",
+        topics: [
+          "A Framework for Ethical Decision Making",
+          "Ethics of Data Work",
+          "AI Bias",
+          "Ethics and Values-Oriented AI Design",
+          "GenAI Case Studies: Classroom/Workplace",
+        ],
+      },
+    ],
+  },
+  {
+    value: "4",
+    label: "Pillar 4 — Analyze Implications of AI on Society",
+    modules: [
+      {
+        value: "5.1",
+        label: "5.1 Perception of AI",
+        topics: [
+          "Perception and Mental Models",
+          "Public Perception of AI",
+          "Culture, Trust and AI",
+          "Misconceptions of AI",
+          "AI and Media",
+          "AI and Identity",
+        ],
+      },
+      {
+        value: "5.2",
+        label: "5.2 Generative AI and the Future of Work",
+        topics: [
+          "Shifts in AI and Technology Industry",
+          "Digital Economy and ICT",
+          "Opportunities vs. Disruptions",
+          "Un-AI-able: Human vs. AI",
+          "Gen AI and Future of Work",
+          "AI in Different Sectors and Fields",
+        ],
+      },
+      {
+        value: "5.3",
+        label: "5.3 AI Policy, Governance and Standards",
+        topics: [
+          "Types of Policy and Institutions",
+          "Science Policy: Policy and Technology",
+          "History of AI Policy",
+          "Actors in AI Policy, Executive Orders",
+          "AI and Democracy",
+          "AI Regulation and Governance",
+        ],
+      },
+      {
+        value: "5.4",
+        label: "5.4 AI for Good, Sustainability, and Development",
+        topics: [
+          "Sustainable Development Goals",
+          "Carbon Footprint and Energy Cost of Technology",
+          "AI for Social Good",
+          "Case Studies on AI for Good",
+        ],
+      },
+    ],
+  },
 ];
 
-const TOPICS = [
-  "AI Fundamentals",
-  "Responsible AI",
-  "AI Ethics",
-  "Bias & Fairness",
-  "Generative AI",
-  "AI Privacy & Security",
-  "AI Applications",
-  "AI Evaluation",
-];
+const OTHER = "__other__";
+
+const ALL_TOPICS = [...new Set(
+  PILLARS.flatMap((pillar) =>
+    pillar.modules.flatMap((module) => module.topics)
+  )
+)];
 
 const AUDIENCES = [
   "Undergraduate (Non-Major)",
@@ -93,9 +285,54 @@ function Choice({ value, onChange, options }) {
 }
 
 function MetadataStep({ draft, set, onBack, onContinue }) {  
-  const [showOtherLearning, setShowOtherLearning] = useState(false);
-  const [customLearning, setCustomLearning] = useState("");
   const [formError, setFormError] = useState("");
+
+  // Keep the curriculum selections connected to the selected pillar and module.
+  const availableModules = PILLARS.find(
+    (pillar) => pillar.value === draft.pillar
+  )?.modules || [];
+
+  const selectedModule = availableModules.find(
+    (module) => module.value === draft.module
+  );
+
+  const moduleIsOther = draft.moduleIsOther ?? Boolean(
+    draft.module && !selectedModule
+  );
+
+  const availableTopics = moduleIsOther
+    ? ALL_TOPICS
+    : selectedModule?.topics || [];
+
+  const categoryIsOther = draft.categoryIsOther ?? Boolean(
+    draft.category && !availableTopics.includes(draft.category)
+  );
+
+  const handlePillarChange = (pillar) => {
+    set({
+      pillar,
+      module: "",
+      moduleIsOther: false,
+      category: "",
+      categoryIsOther: false,
+    });
+  };
+
+  const handleModuleChange = (value) => {
+    set({
+      module: value === OTHER ? "" : value,
+      moduleIsOther: value === OTHER,
+      category: "",
+      categoryIsOther: false,
+    });
+  };
+
+  const handleCategoryChange = (value) => {
+    set({
+      category: value === OTHER ? "" : value,
+      categoryIsOther: value === OTHER,
+    });
+  };
 
 
   const datesOutOfOrder = Boolean(
@@ -112,12 +349,11 @@ function MetadataStep({ draft, set, onBack, onContinue }) {
     license: !draft.license,
     pillar: !draft.pillar,
     module: !draft.module?.trim(),
-    category: !draft.category,
+    category: !draft.category?.trim(),
     learningObjectives: !draft.learningObjectives?.trim(),
     audience: !draft.audience?.length,
     difficulty: !draft.difficulty,
     completionTime: !draft.completionTime,
-    learningSupported: !draft.learningSupported?.length,
     instructorOnly: draft.instructorOnly == null,
     aiTool: draft.origin !== "human" && !draft.aiTool?.trim(),
     aiUsageDescription:
@@ -126,23 +362,6 @@ function MetadataStep({ draft, set, onBack, onContinue }) {
 
   const labelClass = (field) =>
     `rm-label${formError && invalidFields[field] ? " rm-label--error" : ""}`;
-
-
-  const toggleLearning = (option) => {
-    set({
-      learningSupported: (draft.learningSupported || []).includes(option)
-        ? draft.learningSupported.filter((item) => item !== option)
-        : [...(draft.learningSupported || []), option],
-    });
-  };
-
-  const addCustomLearning = () => {
-    const value = customLearning.trim();
-    if (value && !(draft.learningSupported || []).some((item) => item.toLowerCase() === value.toLowerCase())) {
-      set({ learningSupported: [...(draft.learningSupported || []), value] });
-    }
-    setCustomLearning("");
-  };
 
   const toggleBloom = (level) => {
     set({
@@ -158,7 +377,7 @@ function MetadataStep({ draft, set, onBack, onContinue }) {
     : "Complete the author, institution, date, and license fields to preview your attribution.";
 
   const continueToPreview = () => {
-  if (!validateMetadata(draft)) {
+  if (invalidFields.module || invalidFields.category || !validateMetadata(draft)) {
     console.log(
       "Invalid metadata fields:",
       Object.keys(invalidFields).filter(
@@ -281,7 +500,7 @@ function MetadataStep({ draft, set, onBack, onContinue }) {
             id="rm-pillar"
             className="rm-input"
             value={draft.pillar || ""}
-            onChange={(e) => set({ pillar: e.target.value, module: "" })}
+            onChange={(e) => handlePillarChange(e.target.value)}
           >
             <option value="">Select a pillar</option>
             {PILLARS.map((pillar) => (
@@ -299,22 +518,40 @@ function MetadataStep({ draft, set, onBack, onContinue }) {
           <label className={labelClass("module")} htmlFor="rm-module">
             Module *
           </label>
-          <input
+          <select
             id="rm-module"
             className="rm-input"
-            value={draft.module || ""}
-            onChange={(e) => set({ module: e.target.value })}
-            placeholder={
-              draft.pillar
-                ? `e.g., ${Number(draft.pillar) + 1}.2`
-                : "e.g., 4.2"
-            }
-          />
+            value={moduleIsOther ? OTHER : draft.module || ""}
+            onChange={(e) => handleModuleChange(e.target.value)}
+            disabled={!draft.pillar}
+          >
+            <option value="">Select a module</option>
+            {availableModules.map((module) => (
+              <option key={module.value} value={module.value}>
+                {module.label}
+              </option>
+            ))}
+            <option value={OTHER}>Other</option>
+          </select>
           <small className="rm-muted">
-            Enter the curriculum module code. Official module titles can be
-            added when the curriculum list is available.
+            Select a module associated with the chosen pillar.
           </small>
         </div>
+
+        {draft.pillar && moduleIsOther && (
+          <div className="rm-field">
+            <label className={labelClass("module")} htmlFor="rm-custom-module">
+              Specify other module *
+            </label>
+            <input
+              id="rm-custom-module"
+              className="rm-input"
+              placeholder="Enter module name"
+              value={draft.module || ""}
+              onChange={(e) => set({ module: e.target.value })}
+            />
+          </div>
+        )}
 
         <div className="rm-field">
           <label className={labelClass("category")} htmlFor="rm-category">
@@ -323,15 +560,37 @@ function MetadataStep({ draft, set, onBack, onContinue }) {
           <select
             id="rm-category"
             className="rm-input"
-            value={draft.category || ""}
-            onChange={(e) => set({ category: e.target.value })}
+            value={categoryIsOther ? OTHER : draft.category || ""}
+            onChange={(e) => handleCategoryChange(e.target.value)}
+            disabled={!draft.pillar || (!selectedModule && !moduleIsOther)}
           >
             <option value="">Select a topic</option>
-            {TOPICS.map((category) => (
+            {availableTopics.map((category) => (
               <option key={category} value={category}>{category}</option>
             ))}
+            <option value={OTHER}>Other</option>
           </select>
+          {moduleIsOther && (
+            <small className="rm-muted">
+              All curriculum topics are available when Other is selected for the module.
+            </small>
+          )}
         </div>
+
+        {draft.pillar && (selectedModule || moduleIsOther) && categoryIsOther && (
+          <div className="rm-field">
+            <label className={labelClass("category")} htmlFor="rm-custom-category">
+              Specify other topic/category *
+            </label>
+            <input
+              id="rm-custom-category"
+              className="rm-input"
+              placeholder="Enter topic or category"
+              value={draft.category || ""}
+              onChange={(e) => set({ category: e.target.value })}
+            />
+          </div>
+        )}
 
         <div className="rm-field">
           <label className={labelClass("learningObjectives")} htmlFor="rm-objectives">
@@ -438,94 +697,6 @@ function MetadataStep({ draft, set, onBack, onContinue }) {
         <h3 id="rm-skills-heading" className="rm-section__heading">
           4. Skills and Thinking Levels
         </h3>
-
-        <div className="rm-field">
-          <p
-            className={labelClass("learningSupported")}
-            id="rm-learning-supported-label"
-          >
-            Learning Supported *
-          </p>
-
-          <div
-            className="rm-checkbox-grid"
-            role="group"
-            aria-labelledby="rm-learning-supported-label"
-          >
-            {LEARNING_SUPPORTED_OPTIONS.map((option) => (
-              <label key={option} className="rm-check-option">
-                <input
-                  type="checkbox"
-                  checked={(draft.learningSupported || []).includes(option)}
-                  onChange={() => toggleLearning(option)}
-                />
-                <span>{option}</span>
-              </label>
-            ))}
-
-            <label className="rm-check-option">
-              <input
-                type="checkbox"
-                checked={showOtherLearning}
-                onChange={(e) => setShowOtherLearning(e.target.checked)}
-              />
-              <span>Other</span>
-            </label>
-          </div>
-
-          {showOtherLearning && (
-            <div className="rm-learning-other">
-              <label className="rm-label" htmlFor="rm-learning-other">
-                Specify other learning supported
-              </label>
-              <div className="rm-inline-input">
-                <input
-                  id="rm-learning-other"
-                  className="rm-input"
-                  placeholder="Enter another learning outcome"
-                  value={customLearning}
-                  onChange={(e) => setCustomLearning(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      addCustomLearning();
-                    }
-                  }}
-                />
-                <button
-                  type="button"
-                  className="rm-button"
-                  onClick={addCustomLearning}
-                >
-                  Add
-                </button>
-              </div>
-            </div>
-          )}
-
-          {(draft.learningSupported || []).length > 0 && (
-            <div
-              className="rm-selected-list"
-              aria-label="Selected learning supported"
-            >
-              {draft.learningSupported.map((item) => (
-                <button
-                  type="button"
-                  className="rm-selected-tag"
-                  key={item}
-                  title={`Remove ${item}`}
-                  onClick={() => toggleLearning(item)}
-                >
-                  {item} ×
-                </button>
-              ))}
-            </div>
-          )}
-
-          <small className="rm-muted">
-            Select as many as apply. Use Other to add any unlisted options.
-          </small>
-        </div>
 
         <div className="rm-field">
           <p className="rm-label" id="rm-bloom-label">
@@ -670,7 +841,7 @@ function MetadataStep({ draft, set, onBack, onContinue }) {
       <div className="rm-actions">
         <button
           type="button"
-          className="rm-button"
+          className="cr-btn"
           onClick={onBack}
         >
           Back to Resource Information
@@ -678,7 +849,7 @@ function MetadataStep({ draft, set, onBack, onContinue }) {
 
         <button
           type="button"
-          className="rm-button rm-button--primary"
+          className="cr-btn cr-btn--primary"
           onClick={continueToPreview}
         >
           Continue to Preview

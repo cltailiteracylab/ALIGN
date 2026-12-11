@@ -3,7 +3,6 @@
   Allows faculty to select a file or add a link, enter basic resource details, and provide classroom usage information.
 */
 
-
 import { useRef, useState } from "react";
 import { validateResourceInformation } from "../utils/ContributionValidations.js";
 import "../css/ResourceInformation.css";
