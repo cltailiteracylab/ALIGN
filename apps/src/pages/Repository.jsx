@@ -1,13 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { CURRICULUM_PILLARS, REPOSITORY_RESOURCES } from '../repositoryData'
+import { CURRICULUM_PILLARS } from '../repositoryData'
 import { useApp } from '../store'
-import { resourceFromContribution } from '../resourceFromContribution'
 import { Icon, ResourceCard } from '../ui'
 import './Repository.css'
 
-const LEARNING_SUPPORTED = ['Creating / Design', 'Communication', 'Reflection']
-const PAGE_SIZE = 6
+const PAGE_SIZE = 12
+const PAGE_BUTTON_COUNT = 10
 
 const getDurationMinutes = (resource) => {
   const value = resource.duration
@@ -17,30 +16,26 @@ const getDurationMinutes = (resource) => {
 }
 
 export default function Repository() {
-  const { contributions, user, bookmarks } = useApp()
+  const { contributions, user, bookmarks, materials, materialsLoading, materialsError } = useApp()
   const [params, setParams] = useSearchParams()
   const [query, setQuery] = useState(params.get('q') || '')
   const [topic, setTopic] = useState('All')
-  const [difficulty, setDifficulty] = useState('All')
   const [type, setType] = useState('All')
   const [updated, setUpdated] = useState('All')
   const [duration, setDuration] = useState('All')
   const [sort, setSort] = useState('highest-rated')
-  const [selectedLearning, setSelectedLearning] = useState([])
+  const [difficulty, setDifficulty] = useState('All')
   const [savedOnly, setSavedOnly] = useState(false)
   const [page, setPage] = useState(1)
 
-  const approvedContributions = useMemo(
-    () => contributions.filter((item) => item.status === 'Approved').map(resourceFromContribution),
-    [contributions]
-  )
-  const allResources = useMemo(
-    () => [...approvedContributions, ...REPOSITORY_RESOURCES],
-    [approvedContributions]
-  )
+  // The public Repository displays only published records returned by Supabase.
+  // Local educator contributions remain in the educator workflow until they are
+  // actually published to the shared materials table.
+  const allResources = materials
 
   const topics = [...new Set(allResources.map((item) => item.topic).filter(Boolean))].sort()
   const types = [...new Set(allResources.map((item) => item.type || item.format).filter(Boolean))].sort()
+  const difficultyOptions = ['Beginner', 'Intermediate', 'Advanced']
 
   const filteredResources = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -49,14 +44,13 @@ export default function Repository() {
       const searchable = [
         resource.title, resource.description, resource.author, resource.topic,
         resource.type, resource.format, resource.module, resource.curriculumModule,
-        ...(resource.competencies || []), ...(resource.objectives || []),
+        resource.difficulty || resource.level,
+        ...(resource.competencies || resource.tags || []), ...(resource.objectives || []),
         ...(resource.learning_supported || []),
       ].filter(Boolean).join(' ').toLowerCase()
 
       const matchesSearch = !q || searchable.includes(q)
       const matchesTopic = topic === 'All' || resource.topic === topic
-      const level = resource.difficulty || resource.level || ''
-      const matchesDifficulty = difficulty === 'All' || level === difficulty
       const resourceType = resource.type || resource.format || ''
       const matchesType = type === 'All' || resourceType === type
       const matchesDate = updated === 'All' || (
@@ -69,13 +63,12 @@ export default function Repository() {
         (minutes !== null && duration === '15to30' && minutes >= 15 && minutes <= 30) ||
         (minutes !== null && duration === '31to60' && minutes > 30 && minutes <= 60) ||
         (minutes !== null && duration === 'over60' && minutes > 60)
-      const competencies = resource.learning_supported || resource.competencies || []
-      const matchesLearning = selectedLearning.length === 0 ||
-        selectedLearning.some((item) => competencies.includes(item))
+      const resourceDifficulty = String(resource.difficulty || resource.level || '').trim().toLowerCase()
+      const matchesDifficulty = difficulty === 'All' || resourceDifficulty === difficulty.toLowerCase()
       const matchesSaved = !savedOnly || bookmarks.includes(resource.id)
 
-      return matchesSearch && matchesTopic && matchesDifficulty && matchesType &&
-        matchesDate && matchesDuration && matchesLearning && matchesSaved
+      return matchesSearch && matchesTopic && matchesType &&
+        matchesDate && matchesDuration && matchesDifficulty && matchesSaved
     })
 
     const sorters = {
@@ -88,13 +81,40 @@ export default function Repository() {
       alphabetical: (a, b) => a.title.localeCompare(b.title),
     }
     return [...result].sort(sorters[sort] || sorters['highest-rated'])
-  }, [allResources, query, topic, difficulty, type, updated, duration, sort, selectedLearning, savedOnly, bookmarks])
+  }, [allResources, query, topic, type, updated, duration, difficulty, sort, savedOnly, bookmarks])
 
   const totalPages = Math.max(1, Math.ceil(filteredResources.length / PAGE_SIZE))
   const currentPage = Math.min(page, totalPages)
-  const visibleResources = filteredResources.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
-  const first = filteredResources.length ? (currentPage - 1) * PAGE_SIZE + 1 : 0
+
+  const visibleResources = filteredResources.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE
+  )
+
+  const first = filteredResources.length
+    ? (currentPage - 1) * PAGE_SIZE + 1
+    : 0
+
   const last = Math.min(currentPage * PAGE_SIZE, filteredResources.length)
+
+  // Display at most 10 page numbers, keeping the current page in view.
+  const pageWindowStart = Math.max(
+    1,
+    Math.min(
+      currentPage - Math.floor(PAGE_BUTTON_COUNT / 2),
+      totalPages - PAGE_BUTTON_COUNT + 1
+    )
+  )
+
+  const pageWindowEnd = Math.min(
+    totalPages,
+    pageWindowStart + PAGE_BUTTON_COUNT - 1
+  )
+
+  const pageNumbers = Array.from(
+    { length: pageWindowEnd - pageWindowStart + 1 },
+    (_, index) => pageWindowStart + index
+  )
 
   const ownContributions = user?.role === 'educator'
     ? contributions.filter((item) => item.data?.authorEmail === user.email || item.data?.email === user.email || item.data?.authorName === user.name || item.userEmail === user.email)
@@ -106,22 +126,15 @@ export default function Repository() {
     setPage(1)
   }
 
-  function toggleLearningSupported(option) {
-    setSelectedLearning((current) => current.includes(option)
-      ? current.filter((item) => item !== option)
-      : [...current, option])
-    setPage(1)
-  }
 
   function clearFilters() {
     setQuery('')
     setTopic('All')
-    setDifficulty('All')
     setType('All')
     setUpdated('All')
     setDuration('All')
     setSort('highest-rated')
-    setSelectedLearning([])
+    setDifficulty('All')
     setSavedOnly(false)
     setPage(1)
     setParams({})
@@ -214,22 +227,15 @@ export default function Repository() {
 
             <div className="repository-filter-grid">
               <label><span>Topic</span><select value={topic} onChange={(event) => updateFilter(setTopic, event.target.value)}><option value="All">All topics</option>{topics.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
-              <label><span>Difficulty</span><select value={difficulty} onChange={(event) => updateFilter(setDifficulty, event.target.value)}><option value="All">All levels</option>{['Beginner', 'Intermediate', 'Advanced'].map((item) => <option key={item}>{item}</option>)}</select></label>
               <label><span>Resource type</span><select value={type} onChange={(event) => updateFilter(setType, event.target.value)}><option value="All">All types</option>{types.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+              <label><span>Difficulty</span><select value={difficulty} onChange={(event) => updateFilter(setDifficulty, event.target.value)}><option value="All">All levels</option>{difficultyOptions.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
               <label><span>Updated</span><select value={updated} onChange={(event) => updateFilter(setUpdated, event.target.value)}><option value="All">Any time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></label>
-              <label><span>Potential duration</span><select value={duration} onChange={(event) => updateFilter(setDuration, event.target.value)}><option value="All">Any duration</option><option value="under15">Under 15 min</option><option value="15to30">15–30 min</option><option value="31to60">31–60 min</option><option value="over60">Over 60 min</option></select></label>
-              <label><span>Sort by</span><select value={sort} onChange={(event) => updateFilter(setSort, event.target.value)}><option value="highest-rated">Highest rated</option><option value="lowest-rated">Lowest rated</option><option value="most-reviewed">Most reviews</option><option value="least-reviewed">Fewest reviews</option><option value="newest">Recently updated</option><option value="popular">Most used</option><option value="alphabetical">A–Z</option></select></label>
+              <label><span>Potential duration</span><select value={duration} onChange={(event) => updateFilter(setDuration, event.target.value)}><option value="All">Any duration</option><option value="under15">Under 15 min</option><option value="15to30">15-30 min</option><option value="31to60">31-60 min</option><option value="over60">Over 60 min</option></select></label>
+              <label><span>Sort by</span><select value={sort} onChange={(event) => updateFilter(setSort, event.target.value)}><option value="highest-rated">Highest rated</option><option value="lowest-rated">Lowest rated</option><option value="most-reviewed">Most reviews</option><option value="least-reviewed">Fewest reviews</option><option value="newest">Recently updated</option><option value="popular">Most used</option><option value="alphabetical">A-Z</option></select></label>
             </div>
 
             <div className="repository-filter-footer">
-              <details className="learning-supported-filter">
-                <summary>Learning supported {selectedLearning.length > 0 && <span>{selectedLearning.length}</span>}</summary>
-                <div className="learning-supported-options">
-                  <p>Select one or more learning approaches.</p>
-                  {LEARNING_SUPPORTED.map((option) => <label key={option}><input type="checkbox" checked={selectedLearning.includes(option)} onChange={() => toggleLearningSupported(option)} />{option}</label>)}
-                  <button type="button" onClick={() => { setSelectedLearning([]); setPage(1) }}>Clear selections</button>
-                </div>
-              </details>
+
               <div className="repository-filter-actions">
                 {user && <button type="button" className={savedOnly ? 'saved-filter active' : 'saved-filter'} onClick={() => updateFilter(setSavedOnly, !savedOnly)}><Icon name="Bookmark" size={15} /> Saved resources</button>}
                 <button type="button" className="repository-clear-button" onClick={clearFilters}>Clear filters</button>
@@ -237,10 +243,12 @@ export default function Repository() {
             </div>
           </section>
 
+          {materialsError && <p className="repository-data-notice" role="status">Published materials could not be loaded from Supabase. No sample resources are being substituted. Details: {materialsError}</p>}
+          {materialsLoading && <p className="repository-data-notice" role="status">Loading published materials…</p>}
           <section id="repository-results" className="repository-results">
             <div className="repository-results-heading">
               <div><span className="repository-kicker">{savedOnly ? 'YOUR COLLECTION' : 'BROWSE MATERIALS'}</span><h2>{savedOnly ? 'Saved resources' : 'Teaching resources'}</h2></div>
-              <span className="repository-result-count">Showing {first}–{last} of {filteredResources.length}</span>
+              <span className="repository-result-count">Showing {first}-{last} of {filteredResources.length}</span>
             </div>
 
             <div className="repository-tabs" role="tablist" aria-label="Resource collection">
@@ -254,18 +262,78 @@ export default function Repository() {
               <div className="repository-empty-state">
                 <span><Icon name="SearchX" size={25} /></span>
                 <h3>No matching materials</h3>
-                <p>Try changing your search or filters. If you are looking for a specific module, search using a topic or keyword from its learning objectives.</p>
+                <p>{materialsError ? 'The published materials collection is currently unavailable. Check the Supabase connection and try again.' : materialsLoading ? 'Published materials are loading from Supabase.' : allResources.length === 0 ? 'No published materials are available yet.' : 'Try changing your search or filters. If you are looking for a specific module, search using a topic or keyword from its learning objectives.'}</p>
                 <button type="button" onClick={clearFilters}>Clear all filters</button>
               </div>
             )}
 
-            {filteredResources.length > PAGE_SIZE && (
+            {totalPages > 1 && (
               <nav className="repository-pagination" aria-label="Resource pages">
-                <span>{filteredResources.length} materials in this view</span>
-                <div>
-                  <button type="button" disabled={currentPage === 1} onClick={() => setPage((value) => Math.max(1, value - 1))}>Previous</button>
-                  {Array.from({ length: totalPages }, (_, index) => index + 1).map((number) => <button type="button" key={number} className={currentPage === number ? 'current' : ''} aria-current={currentPage === number ? 'page' : undefined} onClick={() => setPage(number)}>{number}</button>)}
-                  <button type="button" disabled={currentPage === totalPages} onClick={() => setPage((value) => Math.min(totalPages, value + 1))}>Next</button>
+
+                <div className="repository-pagination-info">
+                  <span>
+                    Showing <strong>{first}-{last}</strong> of{' '}
+                    <strong>{filteredResources.length}</strong> materials
+                  </span>
+                  <small>Page {currentPage} of {totalPages}</small>
+                </div>
+
+                <div className="repository-pagination-controls">
+
+                  <button
+                    type="button"
+                    className="pagination-edge-button"
+                    aria-label="Go to first page"
+                    title="First page"
+                    disabled={currentPage === 1}
+                    onClick={() => setPage(1)}
+                  >
+                    <Icon name="ChevronsLeft" size={15} />
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-label="Previous page"
+                    title="Previous page"
+                    disabled={currentPage === 1}
+                    onClick={() => setPage((value) => Math.max(1, value - 1))}
+                  >
+                    <Icon name="ChevronLeft" size={15} />
+                  </button>
+
+                  {pageNumbers.map((number) => (
+                    <button
+                      type="button"
+                      key={number}
+                      className={currentPage === number ? 'current' : ''}
+                      aria-current={currentPage === number ? 'page' : undefined}
+                      onClick={() => setPage(number)}
+                    >
+                      {number}
+                    </button>
+                  ))}
+
+                  <button
+                    type="button"
+                    aria-label="Next page"
+                    title="Next page"
+                    disabled={currentPage === totalPages}
+                    onClick={() => setPage((value) => Math.min(totalPages, value + 1))}
+                  >
+                    <Icon name="ChevronRight" size={15} />
+                  </button>
+
+                  <button
+                    type="button"
+                    className="pagination-edge-button"
+                    aria-label="Go to last page"
+                    title="Last page"
+                    disabled={currentPage === totalPages}
+                    onClick={() => setPage(totalPages)}
+                  >
+                    <Icon name="ChevronsRight" size={15} />
+                  </button>
+
                 </div>
               </nav>
             )}

@@ -1,28 +1,24 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { REPOSITORY_RESOURCES } from '../repositoryData'
-import { RESOURCES as LANDING_RESOURCES } from '../data'
-import { resourceFromContribution } from '../resourceFromContribution'
+import { supabase } from '../supabaseClient'
 import { ResourceCard } from '../ui'
 import { useApp } from '../store'
 import ResourceDetailView from '../components/ResourceDetailView'
-import { getResourceFile } from '../fileStorage'
 import './Details.css'
 
 export default function Details() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { user, contributions, bookmarks, toggleBookmark, reviews, addReview, say } = useApp()
+  const { user, bookmarks, toggleBookmark, reviews, addReview, say, materials, materialsLoading } = useApp()
   const [currentRating, setCurrentRating] = useState(0)
 
   const r = useMemo(() => {
-    const builtIn = REPOSITORY_RESOURCES.find((item) => item.id === id) || LANDING_RESOURCES.find((item) => item.id === id)
-    if (builtIn) return builtIn
-    return contributions
-      .filter((item) => item.status === 'Approved')
-      .map(resourceFromContribution)
-      .find((item) => item.id === id)
-  }, [id, contributions])
+    return materials.find((item) => String(item.id) === String(id))
+  }, [id, materials])
+
+  if (!r && materialsLoading) {
+    return <main className="details-main details-not-found"><div><span className="repository-kicker">LOADING RESOURCE</span><h1>Loading resource details…</h1></div></main>
+  }
 
   if (!r) {
     return (
@@ -39,25 +35,23 @@ export default function Details() {
 
   const resourceRatings = reviews[r.id] || []
   const saved = bookmarks.includes(r.id)
-  const canDownload = Boolean(r.link || r.fileUrl || r.fileName)
+  const canDownload = Boolean(r.storagePath || r.link || r.fileUrl || r.fileName)
 
   const download = async () => {
-    const uploadedFile = r.contribution ? await getResourceFile(r.id).catch(() => null) : null
-    if (uploadedFile instanceof Blob) {
-      const href = URL.createObjectURL(uploadedFile)
-      const anchor = document.createElement('a')
-      anchor.href = href
-      anchor.download = r.fileName || r.title
-      anchor.click()
-      URL.revokeObjectURL(href)
-      say('Original material downloaded')
+    if (r.storagePath && supabase) {
+      const newTab = window.open('about:blank', '_blank')
+      try {
+        const { data, error } = await supabase.storage.from('materials').createSignedUrl(r.storagePath, 3600)
+        if (error || !data?.signedUrl) throw error || new Error('Could not create a signed file link.')
+        if (newTab) newTab.location.href = data.signedUrl
+        else window.location.href = data.signedUrl
+      } catch (error) {
+        if (newTab) newTab.close()
+        say(error?.message || 'The material could not be opened.')
+      }
       return
     }
-    if (r.link || r.fileUrl) {
-      window.open(r.link || r.fileUrl, '_blank', 'noopener,noreferrer')
-      return
-    }
-    say('There is no file attached to this resource yet.')
+    say('This published material does not have a storage file attached yet.')
   }
 
   const submitRating = () => {
@@ -70,8 +64,9 @@ export default function Details() {
     setCurrentRating(0)
   }
 
-  const related = REPOSITORY_RESOURCES
-    .filter((item) => item.id !== r.id && item.topic === r.topic)
+  const resourceCollection = materials
+  const related = resourceCollection
+    .filter((item) => String(item.id) !== String(r.id) && item.topic === r.topic)
     .slice(0, 2)
 
   return (
