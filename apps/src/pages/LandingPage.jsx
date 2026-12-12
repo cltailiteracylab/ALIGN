@@ -1,6 +1,7 @@
 import {Link,useNavigate} from 'react-router-dom'
 import {useState} from 'react'
-import {RESOURCES} from '../data'
+import {useApp} from '../store'
+import {useMemo} from 'react'
 import {Icon,ResourceCard} from '../ui'
 import AIAssistant from '../components/AIAssistant'
 import './LandingPage.css'
@@ -16,7 +17,14 @@ const modules=[
 export default function Landing(){
  const navigate=useNavigate()
  const [search,setSearch]=useState('')
- const featured=[...RESOURCES].sort((a,b)=>b.rating-a.rating).slice(0,4)
+ const {materials,materialsLoading,materialsError}=useApp()
+ // Featured resources come from the same published Supabase collection as the Repository.
+ const resourceCollection=materials
+ const featured=useMemo(()=>{
+  const explicitlyFeatured=resourceCollection.filter(resource=>resource.isFeatured)
+  const ranked=[...resourceCollection].sort((a,b)=>(Number(b.used ?? b.uses)||0)-(Number(a.used ?? a.uses)||0) || String(b.updated||'').localeCompare(String(a.updated||'')))
+  return (explicitlyFeatured.length>=4 ? explicitlyFeatured : [...explicitlyFeatured,...ranked.filter(item=>!explicitlyFeatured.some(featuredItem=>featuredItem.id===item.id))]).slice(0,4)
+ },[resourceCollection])
  return <div className="landing-page">
   <section className="hero-band">
    <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-12 md:grid-cols-[1.05fr_.95fr] md:py-16">
@@ -41,13 +49,13 @@ export default function Landing(){
   <section className="soft-band py-12 md:py-16">
    <div className="mx-auto grid max-w-7xl items-center gap-8 px-5 md:grid-cols-[.72fr_1.28fr]">
     <div><p className="eyebrow">THE RESOURCE COLLECTION</p><h2 className="section-title max-w-sm">Good teaching starts with a useful resource.</h2><p className="mt-3 max-w-md text-sm leading-6 text-mute">Explore curated AI literacy teaching materials. Find a starting point by module, topic, or competency, and adapt it to your learning context.</p><Link to="/repository" className="btn-p mt-5">Explore the repository <Icon name="ArrowRight" size={15}/></Link><p className="mt-3 text-xs text-mute">A growing collection. Practical ideas. Your context comes first.</p></div>
-    <div className="repository-preview"><div className="flex items-center justify-between"><b>Find your next teaching idea</b><span className="text-xs text-mute">Collection preview</span></div><form className="preview-search" onSubmit={e=>{e.preventDefault();navigate(`/repository?q=${encodeURIComponent(search.trim())}`)}}><Icon name="Search" size={15}/><input aria-label="Search the repository" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search the repository" /><button type="submit" aria-label="Submit search"><Icon name="ArrowRight" size={15}/></button></form><div className="mt-4"/><div className="flex flex-wrap gap-3" ><span className="chip">AI literacy</span><span className="chip">Understanding AI</span><span className="chip">Responsible AI</span></div><div className="mt-4 border-t  pt-4"><div className="flex items-start gap-3"><span className="preview-file"><Icon name="FileText"/></span><div><span className="chip">Understanding AI</span><b className="mt-1 block text-sm">Introduction to Generative AI</b><p className="mt-1 text-xs text-mute">Dr. Elena Rivera · 30–60 minutes</p><a href="#featured-resources" className="mt-2 inline-block text-xs font-bold text-blue">View the repository <Icon name="ArrowRight" size={12}/></a></div></div></div></div>
+    <div className="repository-preview"><div className="flex items-center justify-between"><b>Find your next teaching idea</b><span className="text-xs text-mute">Collection preview</span></div><form className="preview-search" onSubmit={e=>{e.preventDefault();navigate(`/repository?q=${encodeURIComponent(search.trim())}`)}}><Icon name="Search" size={15}/><input aria-label="Search the repository" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search the repository" /><button type="submit" aria-label="Submit search"><Icon name="ArrowRight" size={15}/></button></form><div className="mt-4"/><div className="flex flex-wrap gap-3" ><span className="chip">AI literacy</span><span className="chip">Understanding AI</span><span className="chip">Responsible AI</span></div><div className="mt-4 border-t  pt-4"><div className="flex items-start gap-3"><span className="preview-file"><Icon name="FileText"/></span><div><span className="chip">Understanding AI</span><b className="mt-1 block text-sm">Introduction to Generative AI</b><p className="mt-1 text-xs text-mute">Dr. Elena Rivera · 30-60 minutes</p><a href="#featured-resources" className="mt-2 inline-block text-xs font-bold text-blue">View the repository <Icon name="ArrowRight" size={12}/></a></div></div></div></div>
    </div>
   </section>
 
   <section id="featured-resources" className="soft-band scroll-mt-20 px-5 pb-14">
    <div className="mx-auto max-w-7xl"><div className="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p className="eyebrow">A USEFUL PLACE TO BEGIN</p><h2 className="section-title">Featured Resources</h2><p className="mt-2 text-sm text-mute">Thoughtful starting points for your next lesson or learning session.</p></div><Link to="/repository" className="text-xs font-semibold text-blue hover:underline">Explore a few community picks <Icon name="ArrowRight" size={12}/></Link></div>
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{featured.map(r=><ResourceCard key={r.id} r={r}/>)}</div>
+    {featured.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{featured.map(r=><ResourceCard key={r.id} r={r}/>)}</div> : <p className="rounded-xl border border-line bg-white p-6 text-sm text-mute">{materialsLoading ? 'Loading featured resources from Supabase…' : materialsError ? `Featured resources could not be loaded: ${materialsError}` : 'Published resources will appear here as they become available.'}</p>}
    </div>
   </section>
 

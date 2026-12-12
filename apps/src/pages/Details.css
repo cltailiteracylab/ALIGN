@@ -30,3 +30,5 @@
 .details-back-link { display:inline-flex; margin-top:20px; color:#3a5a9b; font-size:12px; font-weight:800; }
 .details-breadcrumb { margin-top:0; }
 @media(max-width:640px) { .details-page { padding:20px 14px 40px; } }
+
+.details-facts dd a{color:#2865c6;text-decoration:underline;text-underline-offset:2px}
